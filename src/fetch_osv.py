@@ -1,17 +1,13 @@
 #!/usr/bin/env python3
 """
-fetch_osv.py
+FilenameL fetch_osv.py
 
-Query OSV.dev for vulnerabilities affecting a package/version and append rows to a CSV
-compatible with vuln_mapper.
+Query OSV.dev for vulnerabilities affecting a package/version and append rows to a CSV File.
 
-Usage examples:
-  pip install requests
-  python3 fetch_osv.py --ecosystem "Debian" --package "linux" --version "6.12.38+kali-amd64" --out vulndb.csv --distro "Kali GNU/Linux" --kernel
+Usage examples: python3 fetch_osv.py --ecosystem "Debian" --package "linux" --version "6.12.38+kali-amd64" --out vulndb.csv --distro "Kali GNU/Linux" --kernel
 
 Notes:
- - This script is info-only. It creates CSV rows with fields:
-   id,component,min_version,max_version,distro,description,ref
+ - This script is info-only. It creates CSV rows with fields: id,component,min_version,max_version,distro,description,ref
  - OSV responses are best-effort mapped to min/max version ranges (if available).
 """
 import argparse
@@ -34,22 +30,16 @@ def query_osv(ecosystem, package, version):
     return r.json()
 
 def extract_range_from_affected(affected):
-    # Best-effort: look at first affected entry, then at ranges.events for introduced/fixed
     minv = ""
     maxv = ""
-    if not affected:
-        return minv, maxv
+    if not affected: return minv, maxv
     a = affected[0]
     ranges = a.get("ranges", []) or []
     for rng in ranges:
-        # many ecosystems use 'events' with introduced/fixed
         events = rng.get("events", []) or []
         for ev in events:
-            if "introduced" in ev and not minv:
-                minv = ev.get("introduced","")
-            if "fixed" in ev and not maxv:
-                # OSV records 'fixed' meaning versions >= fixed are not affected, so we treat max = fixed (exclusive)
-                maxv = ev.get("fixed","")
+            if "introduced" in ev and not minv: minv = ev.get("introduced","")
+            if "fixed" in ev and not maxv: maxv = ev.get("fixed","")
     return minv, maxv
 
 def vuln_to_row(vuln, component_tag, distro_label):
@@ -65,10 +55,8 @@ def append_rows_to_csv(path, rows):
     file_exists = p.exists() and p.stat().st_size > 0
     with p.open("a", newline="", encoding="utf-8") as f:
         writer = csv.writer(f)
-        if not file_exists:
-            writer.writerow(CSV_HEADER)
-        for r in rows:
-            writer.writerow(r)
+        if not file_exists: writer.writerow(CSV_HEADER)
+        for r in rows: writer.writerow(r)
 
 def main():
     parser = argparse.ArgumentParser()
@@ -80,26 +68,21 @@ def main():
     parser.add_argument("--kernel", action="store_true", help="Set component='kernel' instead of 'package'")
     args = parser.parse_args()
 
-    try:
-        resp = query_osv(args.ecosystem, args.package, args.version)
+    try: resp = query_osv(args.ecosystem, args.package, args.version)
     except Exception as e:
         print("OSV query failed:", e, file=sys.stderr)
         sys.exit(2)
 
-    # OSV returns items in "vulns" (or "vulnerabilities") depending on response; handle both.
     vulns = resp.get("vulns") or resp.get("vulnerabilities") or resp.get("results") or []
     if not vulns:
-        # sometimes OSV returns top-level vuln objects in 'vulnerabilities'
         if isinstance(resp, dict) and any(k.startswith("CVE-") for k in resp.keys()):
             print("No structured vulns found in OSV response.", file=sys.stderr)
             sys.exit(0)
 
     rows = []
     for v in vulns:
-        try:
-            rows.append(vuln_to_row(v, "kernel" if args.kernel else "package", args.distro))
-        except Exception:
-            continue
+        try: rows.append(vuln_to_row(v, "kernel" if args.kernel else "package", args.distro))
+        except Exception: continue
 
     if not rows:
         print("No vulnerabilities returned for that package/version (no rows to append).")
