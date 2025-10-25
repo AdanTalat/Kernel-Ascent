@@ -1,143 +1,142 @@
 # Kernel Ascent
-> **Ascend to Root, Descend to Boot - an automated system reconnaissance and vulnerability mapping framework.**
 
-**Kernel Ascent** is a hybrid system reconnaissance and vulnerability intelligence toolkit. It combines **local privilege escalation enumeration** (via `recon.sh`) with **vulnerability data aggregation** from multiple public sources (via `generate.py` and the `src` fetchers).
+> **Ascend to Root, Descend to Boot — automated system reconnaissance & vulnerability mapping.**
 
-This project is designed for:
-- Security researchers and penetration testers performing post-exploitation or kernel analysis.
-- System administrators auditing privilege boundaries.
-- Developers studying CVE aggregation from Debian, CIRCL, and OSV sources.
+Kernel Ascent is a hybrid reconnaissance + vulnerability intelligence toolkit for Linux. It automates local privilege-escalation (LPE) enumeration and aggregates public vulnerability feeds so you can quickly find which CVEs actually apply to a host. Intended for lab use, audits, and research.
 
 ---
 
-## Repository Structure
+## Repo layout
 
 ```
 Kernel-Ascent/
-|-- recon.sh                # System reconnaissance and privilege escalation enumeration script
-|-- generate.py             # Python vulnerability Database fetch aggregator (Debian, CIRCL, OSV)
-|-- vuln_mapper.py          # (Legacy) Vulnerability mapping utilities
-|-- vuln_mapper.sh          # Shell wrapper for vulnerability mapping
-|-- database/               # Local database or cached vulnerability data storage
-|-- src/                    # Vulnerablity Database fetchers (fetch_debian, fetch_circl, fetch_osv)
-\-- requirements.txt        # Requirements file for the Python dependencies
+├─ src/                    # fetchers: fetch_circl.py, fetch_debian.py, fetch_osv.py
+├─ .gitignore
+├─ LICENSE
+├─ generate.py             # aggregator that imports src fetchers and builds vulndb.csv
+├─ recon.sh                # victim-side enumeration + mapping orchestrator
+├─ requirements.txt        # Python deps (requests, packaging)
+└─ README.md
+
 ```
 
----
+## Features
 
-## eatures
+### System Recon (recon.sh)
 
-### System Reconnaissance (`recon.sh`)
-A comprehensive enumeration utility that performs:
-- **Basic host profiling** (user, hostname, kernel, distro, sudo, uptime, memory, disk)
-- **Privilege assessment**
-  - SUID / SGID binaries
-  - File capabilities
-  - Writable and readable sensitive files
-  - Abnormal ownership in system paths
-- **Regex-driven secret discovery**
-  - SSH keys, AWS credentials, tokens, `.env` files, database dumps, etc.
-- **Color-coded risk severity**
-  - `RED` - exploitable or sensitive data
-  - `YELLOW` - suspicious / noteworthy info
-  - `PURPLE` - user, host, or environment identifiers  
-  - `GREEN` - safe or benign info
-  - `RED_ON_YELLOW` - critical vectors (kernel version, sudo, UID 0)
+* Host profile: kernel, distro, hostname, uptime, memory, disk.
+* Privilege checks: SUID/SGID, file capabilities, sudoers scan.
+* Permission checks: world-writable files/dirs, odd ownership.
+* Lightweight secret discovery (regex-driven, configurable).
+* Output: artifacts in `reports/` and a short JSON summary.
 
-#### Example Run:
+**Run:**
+
 ```bash
 chmod +x recon.sh
-./recon.sh
+./recon.sh ./reports/vulndb.csv ./reports/result.json
 ```
 
 ---
 
-### Vulnerability Aggregation (`generate.py`)
+### Vulnerability Aggregation (generate.py)
 
-This Python module unifies vulnerability information from:
+* Sources: Debian Security Tracker wrappers, CIRCL (`cve.circl.lu`), OSV.dev API.
+* Outputs canonical CSV rows:
+  `id,component,min_version,max_version,distro,description,ref`
+* Designed to be extended with new packages/CPEs and deduplication later.
 
-* **Debian Security Tracker**
-* **CIRCL CVE Search**
-* **OSV.dev API**
-
-It outputs a consolidated CSV file for further mapping or cross-referencing with local system data.
-
-#### Usage:
+**Run:**
 
 ```bash
 python3 generate.py --output vulndb.csv
 ```
 
-#### Data Sources Queried:
+---
 
-* Debian packages: `linux`, `sudo`, `bash`, `openssl`, `glibc`
-* CIRCL CPEs for Linux kernel and sudo
-* OSV queries across `Debian` and `PyPI`
+### Matching & Reporting (vuln_mapper.py)
+
+* Robust CSV parsing (handles quoted fields & commas).
+* Normalizes kernel version strings and compares semver-like ranges.
+* Outputs clean JSON suitable for `jq` or a Python reporter.
+
+**Run:**
+
+```bash
+python3 vuln_mapper.py vulndb.csv | jq .
+```
+
+---
+
+## Typical workflow
+
+1. Snapshot the VM you will test (always).
+2. Update the vulnerability DB:
+
+   ```bash
+   python3 generate.py -o database/vulndb.csv
+   ```
+3. Run reconnaissance & mapping:
+
+   ```bash
+   ./recon.sh database/vulndb.csv reports/result.json
+   ```
+4. Review `reports/result.json` or run `jq` to inspect matches and follow `ref` links for details.
 
 ---
 
 ## Installation
 
-### Requirements
-
-Kernel Ascent requires **Python => 3.8** and **bash => 5.0**.
-
-Install Python dependencies:
+Requires Python 3.8+ and bash 5+. Prefer a virtualenv for Python:
 
 ```bash
+python3 -m venv .venv
+. .venv/bin/activate
 pip install -r requirements.txt
 ```
 
 ---
 
-## Typical Workflow
+## Safety & responsible use
 
-1. **Enumerate the target system**
-
-   ```bash
-   ./recon.sh
-   ```
-
-   → Generates a detailed privilege & environment audit.
-
-2. **Aggregate vulnerability data**
-
-   ```bash
-   python3 generate.py -o vulndb.csv
-   ```
-
-   → Fetches and merges CVEs from Debian, CIRCL, and OSV.
-
-3. *(Optional)* **Correlate results** using `vuln_mapper.py` or your own mapping logic.
+* **Only** run this toolkit on systems you own or where you have explicit written permission.
+* The project is **info-only** by default — fetchers collect CVE metadata; no exploits are run.
+* If/when exploit modules are added, they will be gated behind explicit confirmations and snapshot checks.
 
 ---
 
-## Integration Ideas
+## Extending & integration ideas
 
-* Combine `recon.sh` output with vulnerability CSVs to build a **context-aware privilege escalation matrix**.
-* Use `database/` as a cache or offline mirror for CVE references.
-* Integrate into automated post-exploitation frameworks or security pipelines.
+* Add severity/exploit-availability tags to `generate.py` output and prioritize LPE-related CVEs.
+* Create a `reporter.py` to render a human-friendly HTML/PDF executive summary.
+* Integrate with CI (weekly DB refresh) or a SIEM (send diffs of new matches as alerts).
 
 ---
 
-## Disclaimer
+## Contributing
 
-Use responsibly. You are responsible for your own actions.
-> **Kernel Ascent** is intended for authorized security auditing, research, and educational use only.
-> Misuse of this tool on systems without permission may violate applicable laws.
+Contributions, bug reports, and feature requests welcome. Please:
+
+1. Fork the repo.
+2. Add tests or documentation for new fetchers.
+3. Open a PR with a clear description and safety notes.
 
 ---
 
 ## License
 
-This project is licensed under the terms of the **MIT License**.
-See the [`LICENSE`](./LICENSE) file for details.
+MIT — see [LICENSE](./LICENSE).
 
 ---
 
-## Project Authors
+## Authors
 
-- [Yasir Mehmood](https://github.com/Theleopard65)
-- [Adan Talat](https://github.com/adantalat)
+* Yasir Mehmood — [https://github.com/Theleopard65](https://github.com/Theleopard65)
+* Adan Talat — [https://github.com/adantalat](https://github.com/adantalat)
 
 ---
+
+If you’d like, I can:
+
+* produce a short `USAGE.md` with copy-paste example runs, or
+* add a ready-to-use GitHub Actions workflow to run `generate.py` weekly and commit the updated `vulndb.csv` to a branch (safe only for non-sensitive public data). Which would you prefer?
