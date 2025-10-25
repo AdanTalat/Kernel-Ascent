@@ -235,6 +235,23 @@ print_basic_system_info() {
 	colored_kv "Kernel Version:" "$(uname -r)"
 	colored_kv "Architecture:" "$(uname -m)"
 
+    local distro_file="/etc/os-release"
+    if [[ -f "$distro_file" ]]; then
+        local pretty_name version version_id codename id_like
+        pretty_name=$(grep -E '^PRETTY_NAME=' "$distro_file" | cut -d= -f2- | tr -d '"')
+        version=$(grep -E '^VERSION=' "$distro_file" | cut -d= -f2- | tr -d '"')
+        version_id=$(grep -E '^VERSION_ID=' "$distro_file" | cut -d= -f2- | tr -d '"')
+        codename=$(grep -E '^VERSION_CODENAME=' "$distro_file" | cut -d= -f2- | tr -d '"')
+        id_like=$(grep -E '^ID_LIKE=' "$distro_file" | cut -d= -f2- | tr -d '"')
+
+        colored_kv "Distribution:" "${pretty_name:-Unknown}"
+        colored_kv "Version:" "${version:-${version_id:-Unknown}}"
+        colored_kv "Codename:" "${codename:-N/A}"
+        colored_kv "ID Like:" "${id_like:-N/A}"
+    else
+        colored_kv "Distribution:" "Unknown (no /etc/os-release found)"
+    fi
+
 	# Operating System - try a best-effort read; /etc/*release flagged purple (buzzword)
 	local os_info
 	os_info="$(uname -o 2>/dev/null || (lsb_release -d 2>/dev/null | cut -f2-) || (cat /etc/*release 2>/dev/null | head -n1) || echo "Unknown")"
@@ -255,6 +272,31 @@ print_basic_system_info() {
 	colored_kv "Bash Version:" "$BASH_VERSION"
 	colored_kv "Shell:" "$SHELL"
 	colored_kv "Terminal:" "$TERM"
+
+	# Enumerate login-capable users
+	echo "+-----------------------------------------------------------------------------------+"
+	colored_kv "Enumerating Login-Capable Users:" ""
+
+	local login_users
+	login_users=$(awk -F: '!($7 ~ /(\/false$|\/nologin$)/) {print $1}' /etc/passwd | sort -u)
+	if [[ -n "$login_users" ]]; then
+	  printf "  %b[+] Users with valid login shells (from /etc/passwd):%b\n" "$YELLOW" "$RESET"
+	  echo "$login_users" | while IFS= read -r user; do
+	    printf "    %b- %s%b\n" "$PURPLE" "$user" "$RESET"
+	  done
+	else
+	  printf "  %b[!] No login-capable users found in /etc/passwd%b\n" "$RED" "$RESET"
+	fi
+	local home_users
+	home_users=$(ls /home 2>/dev/null | sort -u)
+	if [[ -n "$home_users" ]]; then
+	  printf "  %b[+] Home directories detected (cross-check):%b\n" "$YELLOW" "$RESET"
+	  echo "$home_users" | while IFS= read -r huser; do
+	    printf "    %b- %s%b\n" "$BLUE" "$huser" "$RESET"
+	  done
+	else
+	  printf "  %b[!] No user home directories found in /home%b\n" "$GREEN" "$RESET"
+	fi
 
 	echo "+-----------------------------------------------------------------------------------+"
 
@@ -492,6 +534,74 @@ check_abnormal_permissions() {
     echo "====================================================================================="
 }
 
+# ---------------------------
+# Search files by regex patterns across the system (recursive, deduped)
+# ---------------------------
+search_special_files_by_regex() {
+    print_heading "SEARCHING FILES BY REGEX (GLOBAL)"
+    # Toggle crossing mount points (set to "true" to cross mounts)
+    local CROSS_MOUNTS=false
+    local patterns=(
+        '.*(/|^)(id_rsa|id_dsa|id_ed25519)(\.backup|)?$'
+        '.*\.(pem|key|p12|pfx)$'
+        '.*(secret|credential|credentials|keyrings|passwd|password).*'
+        '.*(\.env|\.env\.)$'
+        '.*(config.*(secret|password)|.*secret.*config).*'
+        '.*\.(sql|db|sqlite|dump)$'
+        '.*(backup|bak|old|~|zip)$'
+        '.*(aws|credentials|.aws/credentials)$'
+        '.*(id_rsa\.pub|\.ssh/authorized_keys)$'
+        '.*(.*token.*|.*jwt.*)'
+    )
+
+    get_color_for_pattern() {
+      local pat="$1"
+      case "$pat" in
+        *id_rsa*|*pem*|*key*|*p12*|*pfx*|*credentials*|*aws*|*token*|*jwt*)
+          printf "%s" "$RED_ON_YELLOW" ;;
+        *password*|*passwd*|*secret*|*credential*)
+          printf "%s" "$RED" ;;
+        *\.env*|*\.sql*|*\.db*|*dump*)
+          printf "%s" "$YELLOW" ;;
+        *backup*|*bak*|*old*|*~)
+          printf "%s" "$BLUE" ;;
+        *)
+          printf "%s" "$GREEN" ;;
+      esac
+    }
+
+    local xdev_flag
+    if $CROSS_MOUNTS; then xdev_flag=()
+    else xdev_flag=(-xdev)
+    fi
+    declare -A result_map=()
+    local pat d find_regex
+    for pat in "${patterns[@]}"; do
+        while IFS= read -r -d '' d; do
+            result_map["$d"]="$pat"
+        done < <(find / "${xdev_flag[@]}" -regextype posix-extended -type f -regex ".*${pat}" -printf '%p\0' 2>/dev/null)
+    done
+    if ((${#result_map[@]} == 0)); then
+        printf "%b[!] No files matched the provided patterns.%b\n" "$GREEN" "$RESET"
+        echo "====================================================================================="
+        return
+    fi
+    printf "\n%b%s%b\n" "$RED" "Matched files (deduped):" "$RESET"
+    local count=0
+    for filepath in "${!result_map[@]}"; do
+        ((count++))
+        local matched_pattern="${result_map[$filepath]}"
+        local color
+        color=$(get_color_for_pattern "$matched_pattern")
+        if stat_out=$(stat -c '%A %U:%G %s %y %n' -- "$filepath" 2>/dev/null); then
+            printf "  %b%s%b\n" "$color" "$stat_out" "$RESET"
+        else
+            printf "  %b%s%b\n" "$color" "$filepath" "$RESET"
+        fi
+    done
+    printf "\n%b[+] Total matched files:%b %d\n" "$YELLOW" "$RESET" "$count"
+    echo "====================================================================================="
+}
 
 # ---------------------------
 # Main execution
@@ -500,3 +610,4 @@ print_title_banner " KERNEL ASCENT " "Kernel Ascent - Ascend to Root, descend to
 print_basic_system_info
 check_privileged_binaries
 check_abnormal_permissions
+search_special_files_by_regex
