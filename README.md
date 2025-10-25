@@ -133,10 +133,3 @@ MIT — see [LICENSE](./LICENSE).
 
 * Yasir Mehmood — [https://github.com/Theleopard65](https://github.com/Theleopard65)
 * Adan Talat — [https://github.com/adantalat](https://github.com/adantalat)
-
----
-
-If you’d like, I can:
-
-* produce a short `USAGE.md` with copy-paste example runs, or
-* add a ready-to-use GitHub Actions workflow to run `generate.py` weekly and commit the updated `vulndb.csv` to a branch (safe only for non-sensitive public data). Which would you prefer?
