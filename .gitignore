@@ -1,0 +1,106 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Virtualenvs
+venv/
+env/
+.venv/
+.env/
+ENV/
+env.bak/
+venv.bak/
+
+# Pytest, coverage
+.pytest_cache/
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.coverage
+htmlcov/
+
+# Unit test / coverage artifacts
+.junit-report/
+test-results/
+
+# Coverage tool output
+coverage/
+
+# IDEs & editors
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+logs/
+*.out
+
+# Secrets and environment files
+.env
+*.env
+.env.local
+secrets.*
+credentials
+*.pem
+*.key
+
+# Database files (sqlite, local DB dumps)
+*.sqlite3
+*.db
+*.sql
+*.dump
+
+# Python packaging
+pip-wheel-metadata/
+wheelhouse/
+
+# bytecode / caches from other languages/tools
+*.class
+node_modules/
+
+# Generated files from your scripts
+__pycache__/
+*.pyc
+*.pyo
+
+# Misc
+*.swp
+*~
+.project
+.settings/
+
+# If you want to keep the database directory tracked but ignore its contents,
+# uncomment the following two lines and remove the above `database/` entry:
+database/*
+!database/.gitkeep
