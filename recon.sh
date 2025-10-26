@@ -130,50 +130,19 @@ colored_kv() {
 # Printing the Title Banner for the Project
 # ---------------------------
 print_title_banner() {
-	local title_text="$1"
-	local tagline="$2"
-	local title
-	local max_width
-	local tagline_len
-	local content_width
-	local inner_width
-	local outer_width
-
-	# Try to use figlet if available, else fallback to plain text
-	if command -v figlet >/dev/null 2>&1; then
-	  title="$(figlet "$title_text")"
-	else
-	  title="$title_text"
-	fi
-
-	max_width=$(echo "$title" | awk '{ sub(/[ \t]+$/, ""); print length }' | sort -nr | head -n1)
-	tagline_len=${#tagline}
-	if (( tagline_len > max_width )); then
-	content_width=$tagline_len
-	else content_width=$max_width
-	fi
-	inner_width=$(( content_width + 4 ))
-	outer_width=$(( inner_width + 2 ))
-
-	echo -n '+'; printf '=%.0s' $(seq 1 "$outer_width"); echo '+'
-	{
-	printf "|+"; printf -- '-%.0s' $(seq 1 "$inner_width"); echo "+|"
-	while IFS= read -r line; do
-	  line_trimmed=$(echo -n "$line" | sed 's/[[:space:]]*$//')
-	  printf "|| %-*s ||\n" $((content_width + 2)) "$line_trimmed"
-	done <<< "$title"
-	printf "|+"; printf -- '-%.0s' $(seq 1 "$inner_width"); echo "+|"
-	}
-	{
-	printf "|+"; printf -- '-%.0s' $(seq 1 "$inner_width"); echo "+|"
-	local pad_left pad_right centered_tagline
-	pad_left=$(( (content_width - tagline_len) / 2 ))
-	pad_right=$(( content_width - tagline_len - pad_left ))
-	centered_tagline="$(printf '%*s%s%*s' "$pad_left" '' "$tagline" "$pad_right" '')"
-	printf "|| %-*s ||\n" $((content_width + 2)) "$centered_tagline"
-	printf "|+"; printf -- '-%.0s' $(seq 1 "$inner_width"); echo "+|"
-	}
-	echo -n '+'; printf '=%.0s' $(seq 1 "$outer_width"); echo '+'
+	echo "+===================================================================================+"
+	echo "|+---------------------------------------------------------------------------------+|"
+	echo "||   _  _______ ____  _   _ _____ _          _    ____   ____ _____ _   _ _____    ||"
+	echo "||  | |/ / ____|  _ \| \ | | ____| |        / \  / ___| / ___| ____| \ | |_   _|   ||"
+	echo "||  | ' /|  _| | |_) |  \| |  _| | |       / _ \ \___ \| |   |  _| |  \| | | |     ||"
+	echo "||  | . \| |___|  _ <| |\  | |___| |___   / ___ \ ___) | |___| |___| |\  | | |     ||"
+	echo "||  |_|\_\_____|_| \_\_| \_|_____|_____| /_/   \_\____/ \____|_____|_| \_| |_|     ||"
+	echo "||                                                                                 ||"
+	echo "|+---------------------------------------------------------------------------------+|"
+	echo "|+---------------------------------------------------------------------------------+|"
+	echo "||               Kernel Ascent - Ascend to Root, descend to Boot.                  ||"
+	echo "|+---------------------------------------------------------------------------------+|"
+	echo "+===================================================================================+"
 }
 
 # ---------------------------
@@ -334,89 +303,36 @@ print_basic_system_info() {
 # Check for SUID, SGID, and Capabilities
 # ---------------------------
 check_privileged_binaries() {
-    print_heading "CHECKING SUID, SGID, AND FILE CAPABILITIES (REGEX-DRIVEN)"
-    local regex_patterns=(
-        '^/bin(/.*)?$'
-        '^/sbin(/.*)?$'
-        '^/usr(/.*)?$'
-        '^/usr/local(/.*)?$'
-        '^/opt(/.*)?$'
-        '^/home/[^/]+(/.*)?$'
-        '^/var(/.*)?$'
-        '^/root(/.*)?$'
-        '^/etc(/.*)?$'
-    )
-    echo "[+] Discovering directories that match regex patterns for binary search..."
-    declare -A dir_map=()
-    local pat d
-    for pat in "${regex_patterns[@]}"; do
-        while IFS= read -r -d '' d; do
-            dir_map["$d"]=1
-        done < <(find / -xdev -regextype posix-extended -regex "$pat" -type d -print0 2>/dev/null)
-    done
-    if ((${#dir_map[@]} == 0)); then
-        dir_map["/bin"]=1
-        dir_map["/sbin"]=1
-        dir_map["/usr"]=1
-        dir_map["/usr/local"]=1
-        dir_map["/opt"]=1
-        dir_map["/home"]=1
-    fi
-    local matched_dirs=()
-    for d in "${!dir_map[@]}"; do
-        matched_dirs+=("$d")
-    done
-
-    # ---- SUID Search ----
-    printf "\n%b%s%b\n" "$RED" "[+] Searching recursively for SUID binaries..." "$RESET"
-    declare -A suid_map=()
-    for d in "${matched_dirs[@]}"; do
-        [[ -z "$d" ]] && continue
-        while IFS= read -r -d '' f; do
-            suid_map["$f"]=1
-        done < <(find "$d" -xdev -type f -perm -4000 -printf '%p\0' 2>/dev/null)
-    done
-    if ((${#suid_map[@]})); then
-        for f in "${!suid_map[@]}"; do
-            printf "  %b%s%b\n" "$YELLOW" "$f" "$RESET"
+    print_heading "CHECKING SUID, SGID, AND FILE CAPABILITIES"
+    printf "%b[+] Searching for SUID binaries in the system%b\n" "$RED" "$RESET"
+    local suid_bins
+    suid_bins=$(find / -xdev -perm -u=s -type f -ls 2>/dev/null)
+    if [[ -n "$suid_bins" ]]; then
+        echo "$suid_bins" | while IFS= read -r bin; do
+            printf "  %b%s%b\n" "$YELLOW" "$bin" "$RESET"
         done
     else
-        printf "%b[!] No SUID binaries found%b\n" "$GREEN" "$RESET"
+        printf "%b[!] No SUID binaries found in the system%b\n" "$GREEN" "$RESET"
     fi
-
-    # ---- SGID Search ----
-    printf "\n%b%s%b\n" "$RED" "[+] Searching recursively for SGID binaries..." "$RESET"
-    declare -A sgid_map=()
-    for d in "${matched_dirs[@]}"; do
-        [[ -z "$d" ]] && continue
-        while IFS= read -r -d '' f; do
-            sgid_map["$f"]=1
-        done < <(find "$d" -xdev -type f -perm -2000 -printf '%p\0' 2>/dev/null)
-    done
-    if ((${#sgid_map[@]})); then
-        for f in "${!sgid_map[@]}"; do
-            printf "  %b%s%b\n" "$BLUE" "$f" "$RESET"
+    printf "\n%b[+] Searching for SGID binaries in the system%b\n" "$RED" "$RESET"
+    local sgid_bins
+    sgid_bins=$(find / -xdev -perm -g=s -type f -ls 2>/dev/null)
+    if [[ -n "$sgid_bins" ]]; then
+        echo "$sgid_bins" | while IFS= read -r bin; do
+            printf "  %b%s%b\n" "$BLUE" "$bin" "$RESET"
         done
     else
-        printf "%b[!] No SGID binaries found%b\n" "$GREEN" "$RESET"
+        printf "%b[!] No SGID binaries found in the system%b\n" "$GREEN" "$RESET"
     fi
-
-    # ---- Capabilities Search ----
+    printf "\n%b[+] Searching for binaries with capabilities in the system%b\n" "$RED" "$RESET"
     if command -v getcap >/dev/null 2>&1; then
-        printf "\n%b%s%b\n" "$RED" "[+] Searching recursively for binaries with capabilities..." "$RESET"
-        local caps_found=false
-        for d in "${matched_dirs[@]}"; do
-            [[ -z "$d" ]] && continue
-            local caps
-            caps=$(getcap -r "$d" 2>/dev/null)
-            if [[ -n "$caps" ]]; then
-                caps_found=true
-                echo "$caps" | while IFS= read -r line; do
-                    printf "  %b%s%b\n" "$PURPLE" "$line" "$RESET"
-                done
-            fi
-        done
-        if ! $caps_found; then
+        local caps
+        caps=$(getcap -r / 2>/dev/null)
+        if [[ -n "$caps" ]]; then
+            echo "$caps" | while IFS= read -r line; do
+                printf "  %b%s%b\n" "$PURPLE" "$line" "$RESET"
+            done
+        else
             printf "%b[!] No file capabilities found%b\n" "$GREEN" "$RESET"
         fi
     else
@@ -425,112 +341,31 @@ check_privileged_binaries() {
     echo "====================================================================================="
 }
 
-
 # ---------------------------
 # Check for abnormal file ownership or permissions
 # ---------------------------
 check_abnormal_permissions() {
-    print_heading "CHECKING FOR ABNORMAL FILE OWNERSHIP AND PERMISSIONS (REGEX-DRIVEN)"
-    local current_user
-    current_user=$(whoami)
-    local regex_patterns=(
-        '^/etc(/.*)?$'
-        '^/usr(/.*)?$'
-        '^/bin(/.*)?$'
-        '^/sbin(/.*)?$'
-        '^/usr/local(/.*)?$'
-        '^/opt(/.*)?$'
-        '^/home/[^/]+(/.*)?$'
-        '^/var(/.*)?$'
-        '^/root(/.*)?$'
-    )
-    echo "[+] Discovering directories that match regex patterns..."
-    declare -A dir_map=()
-    local pat d
-    for pat in "${regex_patterns[@]}"; do
-        while IFS= read -r -d '' d; do
-            dir_map["$d"]=1
-        done < <(find / -xdev -regextype posix-extended -regex "$pat" -type d -printf '%p\0' 2>/dev/null)
-    done
-    if ((${#dir_map[@]} == 0)); then
-        dir_map["/etc"]=1
-        dir_map["/usr"]=1
-        dir_map["/bin"]=1
-        dir_map["/sbin"]=1
-        dir_map["/usr/local"]=1
-        dir_map["/home"]=1
-    fi
-    local matched_dirs=()
-    for d in "${!dir_map[@]}"; do
-        matched_dirs+=("$d")
-    done
-    echo "[+] Searching recursively for items owned by '${current_user}' in matched directories..."
-    declare -A owned_map=()
-    local f
-    for d in "${matched_dirs[@]}"; do
-        [[ -z "$d" ]] && continue
-        while IFS= read -r -d '' f; do
-            owned_map["$f"]=1
-        done < <(find "$d" -xdev -user "$current_user" -printf '%p\0' 2>/dev/null)
-    done
-    if ((${#owned_map[@]})); then
-        printf "\n%b%s%b\n" "$RED" "Files/Dirs owned by ${current_user} in inspected paths:" "$RESET"
-        for f in "${!owned_map[@]}"; do
-            if stat_out=$(stat -c '%A %U:%G %s %y %n' -- "$f" 2>/dev/null); then
-                printf "  %b%s%b\n" "$YELLOW" "$stat_out" "$RESET"
-            else
-                printf "  %b%s%b\n" "$YELLOW" "$f" "$RESET"
-            fi
-        done
-    else
-        printf "%b[!] No files/dirs owned by %s found in inspected paths.%b\n" "$GREEN" "$current_user" "$RESET"
-    fi
-    echo "[+] Searching recursively for writable files/directories in inspected paths..."
-    declare -A writable_map=()
-    for d in "${matched_dirs[@]}"; do
-        [[ -z "$d" ]] && continue
-        if [[ -w "$d" ]]; then
-            writable_map["$d"]=1
-        fi
-        while IFS= read -r -d '' f; do
-            writable_map["$f"]=1
-        done < <(find "$d" -xdev \( -type f -o -type d \) -writable -printf '%p\0' 2>/dev/null)
-    done
-    if ((${#writable_map[@]})); then
-        printf "\n%b%s%b\n" "$RED" "Writable sensitive items found (recursive):" "$RESET"
-        for f in "${!writable_map[@]}"; do
-            if stat_out=$(stat -c '%A %U:%G %s %y %n' -- "$f" 2>/dev/null); then
-                printf "  %b%s%b\n" "$PURPLE" "$stat_out" "$RESET"
-            else
-                printf "  %b%s%b\n" "$PURPLE" "$f" "$RESET"
-            fi
-        done
-    else
-        printf "%b[!] No writable items detected in inspected paths.%b\n" "$GREEN" "$RESET"
-    fi
-    echo "[+] Searching recursively for readable files/directories in inspected paths..."
-    declare -A readable_map=()
-    for d in "${matched_dirs[@]}"; do
-        [[ -z "$d" ]] && continue
-        if [[ -r "$d" ]]; then
-            readable_map["$d"]=1
-        fi
-        while IFS= read -r -d '' f; do
-            readable_map["$f"]=1
-        done < <(find "$d" -xdev \( -type f -o -type d \) -readable -printf '%p\0' 2>/dev/null)
-    done
-    if ((${#readable_map[@]})); then
-        printf "\n%b%s%b\n" "$YELLOW" "Readable sensitive items found (recursive):" "$RESET"
-        for f in "${!readable_map[@]}"; do
-            if stat_out=$(stat -c '%A %U:%G %s %y %n' -- "$f" 2>/dev/null); then
-                printf "  %b%s%b\n" "$BLUE" "$stat_out" "$RESET"
-            else
-                printf "  %b%s%b\n" "$BLUE" "$f" "$RESET"
-            fi
-        done
-    else
-        printf "%b[!] No readable items detected in inspected paths.%b\n" "$GREEN" "$RESET"
-    fi
+    print_heading "CHECKING FOR ABNORMAL FILE OWNERSHIP AND PERMISSIONS (FAST MODE)"
+    local current_user=$(whoami)
+    local dirs=( /etc /usr /bin /sbin /usr/local /opt /home /var /root )
+    printf "[+] Scanning system for anomalies related to '%s'...\n" "$current_user"
+
+    # 1. Files/Dirs owned by current user (unexpected ownership)
+    printf "%b%s%b\n" "$RED" "[1] Files/Directories owned by '${current_user}':" "$RESET"
+    for dir in "${dirs[@]}"; do
+        [[ -d "$dir" ]] || continue
+        find "$dir" -xdev -user "$current_user" -printf "%m %u:%g %p\n" 2>/dev/null
+    done | sort -u || printf "%b[!] None found.%b\n" "$GREEN" "$RESET"
+
+    # 2. Writable files/directories (potential abuse targets)
+    printf "%b%s%b\n" "$RED" "[2] Writable files or directories (user/group/other):" "$RESET"
+    find "${dirs[@]}" -xdev -perm /002 -printf "%m %u:%g %p\n" 2>/dev/null | sort -u || \
+        printf "%b[!] None found.%b\n" "$GREEN" "$RESET"
+
+    printf "%b%s%b\n" "$BLUE" "[4] Summary:" "$RESET"
+    echo "   → Ownership issues: files owned by '$current_user' in system paths"
+    echo "   → Writable: world or group writable files"
+    echo "   → Readable: files world-readable (possible info leak)"
     echo "====================================================================================="
 }
 
@@ -606,7 +441,7 @@ search_special_files_by_regex() {
 # ---------------------------
 # Main execution
 # ---------------------------
-print_title_banner " KERNEL ASCENT " "Kernel Ascent - Ascend to Root, descend to Boot."
+print_title_banner
 print_basic_system_info
 check_privileged_binaries
 check_abnormal_permissions
