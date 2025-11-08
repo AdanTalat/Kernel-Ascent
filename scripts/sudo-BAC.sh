@@ -1,23 +1,12 @@
 #!/bin/bash
 # Author: TheLeopard65
 #
-# Bash Array Creator: Converts a JSON CVE to version list mapping into a single Bash array.
-#                     Each entry is stored as "CVE-ID:version" inside a single array.
+# Script Title: Bash Array Creator for Sudo Versions
+# Description: Converts a JSON CVE to version list mapping into a single Bash array. Each entry is stored as "CVE-ID:version" inside a single array.
 #
-# Example usage: ./bash-array-creator.sh SUDO_CVE_VERSION_MAP ../database/Sudo-CVE-ID-List.json ../database/Sudo-CVE-Bash-Arrays.sh
-#
-# Example output:
-#   declare -a SUDO_CVE_VERSION_MAP=(
-#     "CVE-2025-32463:1.9.14"
-#     "CVE-2025-32463:1.9.14p1"
-#     "CVE-2025-32462:1.8.8"
-#   )
-#
-# The generated Bash file can then be sourced in other scripts:
-#   source ../database/Sudo-CVE-Bash-Arrays.sh
-#
-# Requirements:
-#   - jq (https://stedolan.github.io/jq/)
+# Example usage: ./sudo-BAC.sh SUDO_VERSIONS_CVE ../database/Sudo-CVE-ID-List.json ../database/Sudo-CVE-Bash-Arrays.sh
+# Example output: declare -a SUDO_CVE_VERSION_MAP=( "CVE-2025-32463:1.9.14" "CVE-2025-32463:1.9.14p1" "CVE-2025-32462:1.8.8" )
+# Extra Tips: The generated Bash file can then be sourced in other scripts: source ../database/Sudo-CVE-Bash-Arrays.sh
 #
 
 show_help() {
@@ -30,8 +19,7 @@ show_help() {
     echo "  input-json      Path to the input JSON file containing the CVE→versions mapping"
     echo "  output-sh       Path to the output .sh file where the Bash array will be written"
     echo
-    echo "Example:"
-    echo "  $0 SUDO_CVE_VERSION_MAP ../database/Sudo-CVE-ID-List.json ../database/Sudo-CVE-Bash-Arrays.sh"
+    echo "Example:$0 SUDO_VERSIONS_CVE ../database/Sudo-CVE-ID-List.json ../database/Sudo-CVE-Bash-Arrays.sh"
     echo
     echo "Tips:"
     echo "  - Run 'jq --version' to ensure jq is installed."
@@ -41,13 +29,12 @@ show_help() {
 }
 
 if [[ $# -eq 0 || "$1" == "-h" || "$1" == "--help" || $# -lt 3 ]]; then
-    show_help
+	show_help
 fi
 
-
-VAR_NAME="$1"
-INPUT="$2"
-OUTPUT="$3"
+VAR_NAME="${1:-SUDO_KERNEL_CVE}"
+INPUT="${2:-../database/Sudo-CVE-ID-List.json}"
+OUTPUT="${3:-../database/sudo-Bash-Array.sh}"
 
 if [[ ! -f "$INPUT" ]]; then
     echo "[!] Error: Input file not found: $INPUT"
@@ -67,5 +54,4 @@ jq -r --arg var "$VAR_NAME" '
     ")"
 ' "$INPUT" > "$OUTPUT"
 
-echo "[#] Saved single Bash array (with CVE mappings) to: $OUTPUT"
-
+echo "[#] Saved array-formatted Sudo Version CVE mappings to: $OUTPUT"

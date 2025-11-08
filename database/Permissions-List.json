@@ -1,5 +1,5 @@
 {
-"SUID": [
+"SUID_BINARIES": [
 	"ab", "agetty", "apt", "apt-get", "ar", "aria2c","arp", "as", "ash", "at", "awk", "base64", "bash", "bc", "bpftrace", "bridge", "busybox",
 	"bzip2", "capsh", "cat", "chmod", "chown", "chroot", "cmp", "column", "comm", "cp", "cpio", "crontab", "csh", "curl", "cut", "dash", "date",
 	"dd", "dialog", "diff", "dmesg", "dmsetup", "docker", "dosbox", "ed", "efibootmgr", "emacs", "env", "eqn", "expand", "expect", "file", "find",
@@ -15,7 +15,7 @@
 	"unzip", "update-alternatives", "uudecode", "uuencode", "vagrant", "vi", "view", "vim", "vimdiff", "vipw", "w3m", "wall", "watch", "wc", "xz",
 	"wget", "whiptail", "whois", "wish", "xargs", "xxd", "yash", "zathura", "zip", "zsh", "zsoelim"
 	],
-"sudo": [
+"SUDO_BINARIES": [
 	"apt", "apt-get", "aria2c", "arp", "as", "ash", "at", "awk", "base64", "bash", "bc", "bpftrace", "bridge", "busybox", "bzip2", "capsh", "cat",
 	"chmod", "chown", "chroot", "cmp", "column", "comm", "cp", "cpio", "crontab", "csh", "curl", "cut", "dash", "date", "dd", "dialog", "diff",
 	"dmesg", "dmsetup", "docker", "dosbox", "ed", "efibootmgr", "emacs", "env", "eqn", "expand", "expect", "file", "find", "fish", "flock", "fmt",
@@ -31,7 +31,7 @@
 	"update-alternatives", "uudecode", "uuencode", "vagrant", "view", "vim", "vimdiff", "vipw", "w3m", "wall", "watch", "whiptail", "whois", "wish",
 	"xargs", "xxd", "yash", "zathura", "zip", "zsh", "zsoelim"
 	],
-"capabilities": [
+"CAPABILITIES": [
 	"aria2c", "arp", "as", "base64", "bash", "busybox", "capsh", "chmod", "chown", "cp", "curl", "dash", "date", "dd", "dmsetup", "docker", "env",
 	"file", "find", "flock", "ftp", "gdb", "gimp", "git", "grep", "gzip", "head", "hexdump", "hping3", "id", "ionice", "ip", "jjs", "jq", "zsh",
 	"jrunscript", "ksh", "less", "ln", "lua", "make", "man", "mawk", "more", "mount", "mv", "nano", "nasm", "nc", "nice", "nl", "nmap", "node",
@@ -41,7 +41,7 @@
 	"tr", "tshark", "ul", "umount", "unexpand", "uniq", "unshare", "unzip", "update-alternatives", "uudecode", "uuencode", "vi", "view", "vim",
 	"vimdiff", "w3m", "wall", "watch", "wc", "wget", "whiptail", "whois", "wish", "xargs", "xxd", "yash", "zathura", "zip"
 	],
-"SGID": [
+"SGID_BINARY": [
 	"aria2c", "arp", "as", "base64", "bash", "busybox", "capsh", "chmod", "chown", "cp", "curl", "dash", "date", "dd", "dmsetup", "docker", "env",
 	"file", "find", "flock", "ftp", "gdb", "gimp", "git", "grep", "gzip", "head", "hexdump", "hping3", "id", "ionice", "ip", "jjs", "jq", "node",
 	"jrunscript", "ksh", "less", "ln", "lua", "make", "man", "mawk", "more", "mount", "mv", "nano", "nasm", "nc", "nice", "nl", "nmap", "od", "php",

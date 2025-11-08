@@ -9,7 +9,7 @@ LABEL version="v2-vuln-demo"
 
 # Install useful packages and build tools (we compile one small helper)
 RUN set -eux; apk update; apk add --no-cache \
-	bash zsh sudo shadow coreutils findutils grep util-linux \
+	bash zsh sudo shadow coreutils findutils grep util-linux nano \
 	iputils procps file less vim curl wget tar zip unzip net-tools \
 	openssh openssl ca-certificates busybox-extras \
 	libcap libc6-compat gcc musl-dev make pkgconfig; \
@@ -78,8 +78,8 @@ RUN set -eux; mkdir -p /etc/cron.d; \
     chmod 0644 /etc/cron.d/pentest_hourly; \
     chown pentester:pentester /etc/cron.d/pentest_hourly || true
 
-# Try to set SUID on /bin/ping if present
-RUN set -eux; if [ -x /bin/ping ]; then chmod u+s /bin/ping || true; fi
+# Try to set SUID on /bin/ping and /usr/bin/nano if present
+RUN set -eux; if [ -x /bin/ping /usr/bin/nano /usr/bin/su ]; then chmod u+s /bin/ping /usr/bin/nano /usr/bin/su || true; fi
 
 # Make /opt/insecure world-writable to emulate PATH hijack possibility
 RUN set -eux; chmod 777 /opt/insecure || true
