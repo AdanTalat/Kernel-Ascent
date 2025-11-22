@@ -27,7 +27,8 @@ RUN set -eux; \
     echo "devops:devops123" | chpasswd; \
     echo "pentester ALL=(ALL) NOPASSWD:grep" > /etc/sudoers.d/pentester; \
     echo "devops ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/devops; \
-    chmod 0440 /etc/sudoers.d/pentester /etc/sudoers.d/devops
+    chmod 0440 /etc/sudoers.d/pentester /etc/sudoers.d/devops; \
+    chown pentester:pentester ./recon.sh;
 
 # Create a bunch of "interesting" files, directories and misconfigurations
 RUN set -eux; \
