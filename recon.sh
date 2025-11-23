@@ -1058,4 +1058,4 @@ main() {
     fi
 }
 
-main
+main "$@"

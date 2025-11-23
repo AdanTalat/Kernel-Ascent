@@ -11,8 +11,8 @@ LABEL version="v3-vuln-demo"
 RUN set -eux; apk update; apk add --no-cache \
 	bash zsh sudo shadow coreutils findutils grep util-linux nano \
 	iputils procps file less vim curl wget tar zip unzip net-tools \
-	openssh openssl ca-certificates busybox-extras libcap gcc make \
-	libc6-compat musl-dev pkgconfig tmux; \
+	openssh openssl ca-certificates busybox-extras libcap tmux make \
+	libc6-compat musl-dev pkgconfig gcc gzip enscript ps2pdf groff; \
 	rm -rf /var/cache/apk/*
 
 WORKDIR /app
