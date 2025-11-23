@@ -47,7 +47,7 @@ get_color_for_label() {
     return
   fi
 
-  # Purple for buzzwords (Username, Hostname, /etc, HOME, PWD)
+  #  Purple for buzzwords (Username, Hostname, /etc, HOME, PWD)
   if [[ "$label_lower" =~ user ]] ||
      [[ "$label_lower" =~ username ]] ||
      [[ "$label_lower" =~ hostname ]] ||
@@ -69,7 +69,8 @@ get_color_for_label() {
     return
   fi
 
-  printf "%s" "$GREEN"  # Default safe == green
+  # Default Safe == Green
+  printf "%s" "$GREEN"
 }
 
 # Utility to print a label and value pair with chosen colors
@@ -446,13 +447,13 @@ check_abnormal_permissions() {
                     path=$(echo "$stat_out" | awk '{for(i=8;i<=NF;i++) printf "%s ", $i; print ""}' | sed 's/ *$//')
 
                     local color="$GREEN"
-                    if [[ "$perms" =~ ^d ]]; then color="$BLUE"  # Directories in blue
-                    elif [[ "$perms" =~ ^l ]]; then color="$CYAN"  # Symlinks in cyan
+                    if [[ "$perms" =~ ^d ]]; then color="$BLUE"     # Directories in blue
+                    elif [[ "$perms" =~ ^l ]]; then color="$CYAN"   # Symlinks in cyan
                     fi
 
                     if [[ "$perms" =~ .*w.* && "$perms" =~ ^- ]]; then
-                        if [[ "$perms" =~ ....w....$ ]]; then color="$RED_ON_YELLOW"  # World writable files - high risk
-                        elif [[ "$perms" =~ ......w..$ ]]; then color="$RED"  # Group writable files - medium risk
+                        if [[ "$perms" =~ ....w....$ ]]; then color="$RED_ON_YELLOW"   # World writable files - high risk
+                        elif [[ "$perms" =~ ......w..$ ]]; then color="$RED"           # Group writable files - medium risk
                         fi
                     fi
 
@@ -490,7 +491,7 @@ check_abnormal_permissions() {
                     path=$(echo "$stat_out" | awk '{for(i=8;i<=NF;i++) printf "%s ", $i; print ""}' | sed 's/ *$//')
 
                     local color="$RED"
-                    if [[ "$perms" =~ ^d ]]; then color="$RED"  # World writable directory - very dangerous
+                    if [[ "$perms" =~ ^d ]]; then color="$RED"   # World writable directory - very dangerous
                     fi
 
                     printf "%b%-11s %-6s %-10s %-10s %-10s %b%s %s%b\n" \
@@ -530,7 +531,7 @@ check_abnormal_permissions() {
                         path=$(echo "$stat_out" | awk '{for(i=8;i<=NF;i++) printf "%s ", $i; print ""}' | sed 's/ *$//')
 
                         local color="$RED"
-                        if [[ "$perms" =~ ^d ]]; then color="$RED"  # Group-related directory in system area
+                        if [[ "$perms" =~ ^d ]]; then color="$RED"    Group-related directory in system area
                         fi
 
                         printf "%b%-11s %-6s %-10s %-10s %-10s %b%s %s%b\n" \
@@ -639,11 +640,8 @@ search_special_files_by_regex() {
         local matched_pattern="${result_map[$filepath]}"
         local color
         color=$(get_color_for_pattern "$filepath")
-        # Parse stat output into variables for aligned printing
         if IFS=' ' read -r perms links owner group size date_time filename <<< "$(stat -c '%A %h %U %G %s %y %n' -- "$filepath" 2>/dev/null)"; then
-            # Align columns: perms(10), links(2), owner(8), group(8), size(8), date_time(30), filename(rest)
-            printf "  %b%-10s %4s %-10s %-10s %6s %-12s %s%b\n" \
-                "$color" "$perms" "$links" "$owner" "$group" "$size" "$date_time" "$filename" "$RESET"
+            printf "  %b%-10s %4s %-10s %-10s %6s %-12s %s%b\n" "$color" "$perms" "$links" "$owner" "$group" "$size" "$date_time" "$filename" "$RESET"
         else
             printf "  %b%s%b\n" "$color" "$filepath" "$RESET"
         fi
@@ -653,224 +651,376 @@ search_special_files_by_regex() {
 }
 
 # ---------------------------
-# PDF Report Generation Function
+# PDF Report Generation Function (Built-in Tools Only)
 # ---------------------------
 generate_pdf_report() {
     local report_file="$1"
     local temp_dir=$(mktemp -d)
     local temp_report="${temp_dir}/report.txt"
-    
-    print_heading "GENERATING PDF REPORT: $report_file"
-    
-    # Check if required tools are available
-    if ! command -v enscript >/dev/null 2>&1 || ! command -v ps2pdf >/dev/null 2>&1; then
-        echo -e "${RED}Error: PDF generation requires 'enscript' and 'ghostscript' packages${RESET}"
-        echo -e "${YELLOW}Install with: sudo apt-get install enscript ghostscript${RESET}"
-        return 1
-    fi
-    
-    # Create header with system information
+    print_heading "GENERATING SECURITY REPORT: $report_file"
+
+    # Create comprehensive report with built-in tools only
     {
         echo "KERNEL ASCENT - PRIVILEGE ESCALATION AUDIT REPORT"
         echo "=================================================="
         echo "Generated on: $(date)"
         echo "System: $(hostname) - $(uname -s) $(uname -r)"
         echo "User: $(whoami) (UID: $(id -u))"
+        echo "Audit Scope: Privilege Escalation Vectors & System Hardening"
         echo "=================================================="
         echo ""
-    } > "$temp_report"
-    
-    # Capture all output to the temporary file
-    {
-        # Basic System Information
-        echo "1. BASIC SYSTEM INFORMATION"
-        echo "==========================="
+        echo "1. EXECUTIVE SUMMARY"
+        echo "==================="
+        generate_executive_summary
+        echo ""
+        echo "2. CRITICAL FINDINGS"
+        echo "==================="
+        generate_critical_findings
+        echo ""
+        echo "3. DETAILED SYSTEM ANALYSIS"
+        echo "=========================="
+        echo "3.1 BASIC SYSTEM INFORMATION"
+        echo "---------------------------"
         print_basic_system_info | sed 's/\x1b\[[0-9;]*m//g'
         echo ""
-        echo ""
-        
-        # Privileged Binaries
-        echo "2. PRIVILEGED BINARIES AUDIT"
-        echo "============================"
+        echo "3.2 PRIVILEGED BINARIES AUDIT"
+        echo "-----------------------------"
         check_privileged_binaries | sed 's/\x1b\[[0-9;]*m//g'
         echo ""
-        echo ""
-        
-        # File Permissions
-        echo "3. FILE PERMISSIONS AUDIT"
-        echo "========================="
+        echo "3.3 FILE PERMISSIONS AUDIT"
+        echo "--------------------------"
         check_abnormal_permissions | sed 's/\x1b\[[0-9;]*m//g'
         echo ""
-        echo ""
-        
-        # Special Files
-        echo "4. SENSITIVE FILE SEARCH"
-        echo "========================"
+        echo "3.4 SENSITIVE FILE SEARCH"
+        echo "-------------------------"
         search_special_files_by_regex | sed 's/\x1b\[[0-9;]*m//g'
         echo ""
+        echo "4. SECURITY RECOMMENDATIONS & REMEDIATION"
+        echo "========================================="
+        generate_security_recommendations
         echo ""
-        
-        # Additional Security Checks
-        echo "5. ADDITIONAL SECURITY CHECKS"
+        echo "5. PRACTICAL PREVENTION GUIDE"
         echo "============================="
-        print_additional_security_checks
+        generate_prevention_guide
         echo ""
+        echo "6. APPENDIX"
+        echo "==========="
+        generate_appendix
         echo ""
-        
-        # Recommendations
-        echo "6. SECURITY RECOMMENDATIONS"
-        echo "==========================="
-        print_security_recommendations
-        
-    } >> "$temp_report" 2>&1
-    
-    # Generate PDF using enscript and ps2pdf
-    echo -e "${BLUE}[+] Generating PDF report...${RESET}"
-    
-    if enscript -B -p "${temp_dir}/report.ps" \
-                --header="Kernel Ascent Security Report||Page $% of $=" \
-                --font="Courier-Bold10" \
-                --margins=50:50:50:50 \
-                "$temp_report" 2>/dev/null; then
-        
-        if ps2pdf "${temp_dir}/report.ps" "$report_file" 2>/dev/null; then
-            echo -e "${GREEN}[+] PDF report successfully generated: $report_file${RESET}"
-            
-            # Add some statistics
-            local file_count=$(find / -type f -perm -4000 2>/dev/null | wc -l)
-            local suid_count=$(find / -type f -perm -4000 2>/dev/null | wc -l)
-            local sgid_count=$(find / -type f -perm -2000 2>/dev/null | wc -l)
-            
-            echo -e "${BLUE}[+] Report Statistics:${RESET}"
-            echo -e "    - SUID binaries found: $suid_count"
-            echo -e "    - SGID binaries found: $sgid_count"
-            echo -e "    - Total files scanned: $file_count"
-            echo -e "    - Report pages: $(pdfinfo "$report_file" 2>/dev/null | grep Pages: | awk '{print $2}' || echo "Unknown")"
-            
-        else
-            echo -e "${RED}Error: Failed to convert PS to PDF${RESET}"
-            return 1
+        echo "END OF REPORT"
+        echo "Generated by Kernel Ascent - $(date)"
+    } > "$temp_report"
+
+    echo -e "${BLUE}[+] Generating a security report...${RESET}"
+    local report_generated=false
+
+    # Method 1: Try using enscript + ps2pdf (common on many systems)
+    if command -v enscript >/dev/null 2>&1 && command -v ps2pdf >/dev/null 2>&1; then
+        echo -e "${YELLOW}[+] Using enscript + ps2pdf for PDF generation${RESET}"
+        if enscript -B -p "${temp_dir}/report.ps" \
+                    --header="Kernel Ascent Security Report||Page $% of $=" \
+                    --font="Courier-Bold10" \
+                    --margins=50:50:50:50 \
+                    "$temp_report" 2>/dev/null && \
+           ps2pdf "${temp_dir}/report.ps" "$report_file" 2>/dev/null; then
+            report_generated=true
         fi
-    else
-        echo -e "${RED}Error: Failed to generate PostScript${RESET}"
-        return 1
     fi
-    
-    # Cleanup
+
+    # Method 2: Try using groff (usually available)
+    if [[ "$report_generated" == false ]] && command -v groff >/dev/null 2>&1; then
+        echo -e "${YELLOW}[+] Using groff for document generation${RESET}"
+        if groff -T ps -man "$temp_report" 2>/dev/null | ps2pdf - "$report_file" 2>/dev/null; then
+            report_generated=true
+        fi
+    fi
+
+    # Method 3: Try using a2ps
+    if [[ "$report_generated" == false ]] && command -v a2ps >/dev/null 2>&1 && command -v ps2pdf >/dev/null 2>&1; then
+        echo -e "${YELLOW}[+] Using a2ps for document generation${RESET}"
+        if a2ps -1 -o "${temp_dir}/report.ps" "$temp_report" 2>/dev/null && \
+           ps2pdf "${temp_dir}/report.ps" "$report_file" 2>/dev/null; then
+            report_generated=true
+        fi
+    fi
+
+    # Final fallback: Create a compressed text report
+    if [[ "$report_generated" == false ]]; then
+        echo -e "${YELLOW}[!] PDF generation tools not available, creating compressed text report${RESET}"
+        local text_report="${report_file%.*}.txt.gz"
+        gzip -c "$temp_report" > "$text_report"
+        report_file="$text_report"
+        echo -e "${GREEN}[+] Text report generated: $report_file${RESET}"
+    else
+        echo -e "${GREEN}[+] PDF report successfully generated: $report_file${RESET}"
+
+        # Add report statistics
+        echo -e "${BLUE}[+] Report Statistics:${RESET}"
+        local suid_count=$(grep -c "SUID binaries found" "$temp_report" 2>/dev/null || echo "0")
+        local world_writable=$(grep -c "World-writable" "$temp_report" 2>/dev/null || echo "0")
+        local sensitive_files=$(grep -c "Total matched files" "$temp_report" 2>/dev/null | awk '{print $NF}' || echo "0")
+
+        echo -e "    - Critical findings: $(grep -c "HIGH RISK" "$temp_report" 2>/dev/null || echo "0")"
+        echo -e "    - SUID binaries: $suid_count"
+        echo -e "    - World-writable files: $world_writable"
+        echo -e "    - Sensitive files found: $sensitive_files"
+    fi
     rm -rf "$temp_dir"
-    
-    # Verify PDF was created
     if [[ -f "$report_file" ]]; then
-        echo -e "${GREEN}[+] PDF report verification: SUCCESS${RESET}"
+        echo -e "${GREEN}[+] Report verification: SUCCESS${RESET}"
         return 0
     else
-        echo -e "${RED}Error: PDF file was not created${RESET}"
+        echo -e "${RED}[!] Error: Report file was not created${RESET}"
         return 1
     fi
 }
 
 # ---------------------------
-# Additional Security Checks for PDF Report
+# Executive Summary
 # ---------------------------
-print_additional_security_checks() {
-    echo "5.1 CRON JOBS AND SERVICES"
-    echo "--------------------------"
-    
-    # Check cron jobs
-    echo "User Crontab:"
-    crontab -l 2>/dev/null | head -20 || echo "No user crontab or access denied"
+generate_executive_summary() {
+    local current_user=$(whoami)
+    local kernel_v=$(uname -r)
+    local sudo_v=$(sudo --version 2>/dev/null | head -n1 | awk '{print $3}' || echo "Not installed")
+    echo "System Overview:"
+    echo "  - Current User: $current_user"
+    echo "  - Kernel Version: $kernel_v"
+    echo "  - Sudo Version: $sudo_v"
+    echo "  - Assessment Date: $(date)"
     echo ""
-    
-    # Check system crons
-    echo "System Cron Directories:"
-    ls -la /etc/cron* 2>/dev/null | head -10
+
+    # Count high-risk items
+    echo "Risk Assessment Summary:"
+    local suid_count=$(find / -perm -4000 -type f 2>/dev/null | wc -l)
+    local world_writable=$(find / -perm -0002 ! -type l 2>/dev/null | wc -l)
+    local user_owned_system=$(find /etc /usr /bin /sbin -user "$current_user" 2>/dev/null | wc -l)
+    echo "  - SUID Binaries: $suid_count (High risk if exploitable)"
+    echo "  - World-writable Files: $world_writable (Critical risk)"
+    echo "  - User-owned System Files: $user_owned_system (Medium risk)"
     echo ""
-    
-    # Check services
-    echo "Active Services (systemctl):"
-    systemctl list-units --type=service --state=running 2>/dev/null | head -15
+
+    echo "Overall Risk Level:"
+    if [[ $world_writable -gt 10 ]] || [[ $suid_count -gt 50 ]]; then
+        echo "     HIGH - Immediate action required"
+    elif [[ $world_writable -gt 5 ]] || [[ $suid_count -gt 30 ]]; then
+        echo "     MEDIUM - Security improvements needed"
+    else
+        echo "     LOW - System appears reasonably secure"
+    fi
+}
+
+# ---------------------------
+# Critical Findings
+# ---------------------------
+generate_critical_findings() {
+    echo "IMMEDIATE ATTENTION REQUIRED:"
     echo ""
-    
-    echo "5.2 NETWORK INFORMATION"
-    echo "----------------------"
-    
-    # Network connections
-    echo "Active Network Connections:"
-    netstat -tulpn 2>/dev/null | head -15
-    echo ""
-    
-    # Listening services
-    echo "Listening Services:"
-    ss -tulpn 2>/dev/null | head -15
-    echo ""
-    
-    echo "5.3 PROCESS INFORMATION"
-    echo "----------------------"
-    
-    # Running processes as root
-    echo "Processes Running as Root:"
-    ps aux | awk '$1=="root"' | head -10
-    echo ""
+
+    # Check for critical CVEs
+    local kernel_v=$(uname -r)
+    for cve_entry in "${KERNEL_VERSIONS_CVE[@]}"; do
+        IFS=':' read -r cve_id ver <<< "$cve_entry"
+        if [[ "$kernel_v" == "$ver" ]]; then
+            echo "   CRITICAL: Kernel $kernel_v vulnerable to $cve_id"
+            echo "   Action: Update kernel immediately"
+            echo "   Command: sudo apt update && sudo apt upgrade linux-image-$(uname -r)"
+            echo ""
+        fi
+    done
+
+    # Check sudo version
+    local sudo_v=$(sudo --version 2>/dev/null | head -n1 | awk '{print $3}')
+    for cve_entry in "${SUDO_VERSIONS_CVE[@]}"; do
+        IFS=':' read -r cve_id ver <<< "$cve_entry"
+        if [[ "$sudo_v" == "$ver" ]]; then
+            echo "   CRITICAL: Sudo $sudo_v vulnerable to $cve_id"
+            echo "   Action: Update sudo immediately"
+            echo "   Command: sudo apt update && sudo apt install sudo"
+            echo ""
+        fi
+    done
+
+    # Check for dangerous SUID binaries
+    local dangerous_suid=("bash" "find" "vim" "nmap" "more" "less" "nano")
+    for binary in "${dangerous_suid[@]}"; do
+        if find / -perm -4000 -name "$binary" 2>/dev/null | grep -q .; then
+            echo "   HIGH RISK: Dangerous SUID binary found - $binary"
+            echo "   Action: Remove SUID bit or restrict access"
+            echo "   Command: sudo chmod u-s $(which $binary 2>/dev/null)"
+            echo ""
+        fi
+    done
+
+    # Check world-writable system files
+    local critical_dirs=("/etc" "/bin" "/sbin" "/usr/bin" "/usr/sbin")
+    for dir in "${critical_dirs[@]}"; do
+        local ww_files=$(find "$dir" -perm -0002 ! -type l 2>/dev/null | head -5)
+        if [[ -n "$ww_files" ]]; then
+            echo "   CRITICAL: World-writable files in $dir"
+            echo "   Files: $ww_files"
+            echo "   Action: Remove world-writable permissions"
+            echo "   Command: sudo chmod o-w <file>"
+            echo ""
+        fi
+    done
 }
 
 # ---------------------------
 # Security Recommendations
 # ---------------------------
-print_security_recommendations() {
-    echo "6.1 IMMEDIATE ACTIONS (HIGH RISK)"
-    echo "--------------------------------"
-    echo "✓ Review all SUID/SGID binaries and remove unnecessary permissions"
-    echo "✓ Update sudo to latest version if vulnerable CVEs detected"
-    echo "✓ Update kernel if vulnerable versions identified"
-    echo "✓ Remove world-writable permissions from system directories"
-    echo "✓ Review and secure sensitive files found in the scan"
+generate_security_recommendations() {
+    echo "4.1 IMMEDIATE ACTIONS (CRITICAL)"
+    echo "-------------------------------"
+    echo "  Update vulnerable software (kernel, sudo)"
+    echo "  Remove unnecessary SUID/SGID permissions"
+    echo "  Secure world-writable files and directories"
+    echo "  Review and restrict sudo access"
     echo ""
-    
-    echo "6.2 MEDIUM PRIORITY ACTIONS"
+
+    echo "4.2 FILE SYSTEM HARDENING"
+    echo "------------------------"
+    echo "  Remove SUID from non-essential binaries:"
+    echo "  sudo find / -perm -4000 -exec chmod u-s {} \;"
+    echo ""
+    echo "  Remove world-writable permissions:"
+    echo "  sudo find / -perm -0002 ! -type l -exec chmod o-w {} \;"
+    echo ""
+    echo "  Set strict permissions on sensitive directories:"
+    echo "  sudo chmod 755 /bin /sbin /usr/bin /usr/sbin"
+    echo "  sudo chmod 644 /etc/passwd /etc/group"
+    echo "  sudo chmod 600 /etc/shadow /etc/gshadow"
+    echo ""
+
+    echo "4.3 SUDO HARDENING"
+    echo "-----------------"
+    echo "  Implement least privilege in sudoers:"
+    echo "  sudo visudo"
+    echo "    Add: username ALL=(ALL) /usr/bin/apt, /usr/bin/systemctl"
+    echo ""
+    echo "  Disable dangerous sudo features:"
+    echo "  Defaults !env_reset"
+    echo "  Defaults secure_path=\"/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\""
+    echo ""
+
+    echo "4.4 KERNEL & SYSTEM UPDATES"
     echo "--------------------------"
-    echo "✓ Implement proper sudoers configuration with least privilege"
-    echo "✓ Regular security updates and patch management"
-    echo "✓ Monitor privileged binary executions"
-    echo "✓ Implement file integrity monitoring"
-    echo "✓ Regular security audits and penetration testing"
+    echo "  Regular update commands:"
+    echo "  Debian/Ubuntu: sudo apt update && sudo apt upgrade"
+    echo "  RedHat/CentOS: sudo yum update || sudo dnf update"
+    echo "  Arch: sudo pacman -Syu"
     echo ""
-    
-    echo "6.3 PREVENTIVE MEASURES"
-    echo "----------------------"
-    echo "✓ Implement application whitelisting"
-    echo "✓ Use security frameworks like SELinux/AppArmor"
-    echo "✓ Regular user access reviews"
-    echo "✓ Security awareness training"
-    echo "✓ Incident response planning"
-    echo ""
-    
-    echo "6.4 SPECIFIC FINDINGS FROM THIS SCAN"
-    echo "-----------------------------------"
-    
-    # Generate specific recommendations based on findings
-    local kernel_v=$(uname -r)
-    local sudo_v=$(sudo --version 2>/dev/null | head -n1 | awk '{print $3}' || echo "Unknown")
-    
-    echo "Kernel Version: $kernel_v"
-    # Add kernel-specific recommendations
-    
-    echo "Sudo Version: $sudo_v"
-    # Add sudo-specific recommendations
-    
-    echo ""
-    echo "Report generated by Kernel Ascent - $(date)"
 }
 
 # ---------------------------
-# Modified Main Execution to Support PDF Reporting
+# Practical Prevention Guide
+# ---------------------------
+generate_prevention_guide() {
+    echo "5.1 PRIVILEGE ESCALATION PREVENTION"
+    echo "----------------------------------"
+    echo "SUID/SGID Protection:"
+    echo "  Regular audit: find / -perm -4000 -o -perm -2000 2>/dev/null"
+    echo "  Remove unnecessary: chmod u-s /path/to/binary"
+    echo "  Prevent future: chmod 0755 /path/to/binary"
+    echo ""
+
+    echo "Sudo Hardening:"
+    echo "  Review sudo access: sudo -l"
+    echo "  Edit sudoers safely: sudo visudo"
+    echo "  Use secure defaults:"
+    echo "    Defaults timestamp_timeout=15"
+    echo "    Defaults passwd_timeout=5"
+    echo "    Defaults !visiblepw"
+    echo ""
+
+    echo "5.2 FILE PERMISSION BEST PRACTICES"
+    echo "---------------------------------"
+    echo "Critical file permissions:"
+    echo "  /etc/passwd: 644  |  sudo chmod 644 /etc/passwd"
+    echo "  /etc/shadow: 600  |  sudo chmod 600 /etc/shadow"
+    echo "  /etc/group:  644  |  sudo chmod 644 /etc/group"
+    echo "  /etc/sudoers: 440 |  sudo chmod 440 /etc/sudoers"
+    echo ""
+
+    echo "5.3 REGULAR SECURITY AUDITS"
+    echo "--------------------------"
+    echo "Weekly audit commands:"
+    echo "    SUID/SGID check"
+    echo "  find / -perm -4000 -o -perm -2000 2>/dev/null | xargs ls -la"
+    echo ""
+    echo "    World-writable files"
+    echo "  find / -perm -0002 ! -type l 2>/dev/null | xargs ls -la"
+    echo ""
+    echo "    User-owned system files"
+    echo "  find /etc /usr /bin /sbin -type f -user \$(whoami) 2>/dev/null"
+    echo ""
+
+    echo "5.4 AUTOMATED MONITORING"
+    echo "-----------------------"
+    echo "Create monitoring script (/usr/local/bin/security_audit.sh):"
+    echo "  #!/bin/bash"
+    echo "  logger \"Security Audit: Checking SUID files\""
+    echo "  find / -perm -4000 2>/dev/null > /var/log/suid_audit.log"
+    echo "  find / -perm -0002 ! -type l 2>/dev/null > /var/log/ww_audit.log"
+    echo ""
+    echo "Add to crontab:"
+    echo "  0 2 * * 1 /usr/local/bin/security_audit.sh"
+    echo ""
+}
+
+# ---------------------------
+# Appendix
+# ---------------------------
+generate_appendix() {
+    echo "A. USEFUL SECURITY COMMANDS"
+    echo "--------------------------"
+    echo "System Information:"
+    echo "  uname -a                      Kernel version"
+    echo "  sudo --version                Sudo version"
+    echo "  id                            Current user privileges"
+    echo "  sudo -l                       Sudo permissions"
+    echo ""
+
+    echo "File Permission Checks:"
+    echo "  find / -perm -4000 2>/dev/null            SUID files"
+    echo "  find / -perm -2000 2>/dev/null            SGID files"
+    echo "  find / -perm -0002 ! -type l 2>/dev/null # World-writable"
+    echo "  getcap -r / 2>/dev/null                   Capabilities"
+    echo ""
+
+    echo "Network Security:"
+    echo "  netstat -tulpn                Listening services"
+    echo "  ss -tulpn                     Alternative to netstat"
+    echo "  ps aux | grep root            Root processes"
+    echo ""
+
+    echo "B. COMMON EXPLOIT PREVENTION"
+    echo "---------------------------"
+    echo "Dangerous SUID Binaries to Monitor:"
+    echo "  nmap, vim, find, bash, more, less, nano"
+    echo "  awk, sed, cp, mv, curl, wget"
+    echo ""
+
+    echo "C. QUICK REMEDIATION COMMANDS"
+    echo "---------------------------"
+    echo "Remove SUID: sudo chmod u-s /path/to/binary"
+    echo "Remove SGID: sudo chmod g-s /path/to/binary"
+    echo "Remove world-writable: sudo chmod o-w /path/to/file"
+    echo "Set proper ownership: sudo chown root:root /path/to/file"
+    echo ""
+}
+
+# ---------------------------
+# Modified Main Execution
 # ---------------------------
 main() {
-    local generate_pdf=false
+    local generate_report=false
     local report_file=""
+
+    # Parse command line arguments
     while [[ $# -gt 0 ]]; do
         case $1 in
             --report)
-                generate_pdf=true
+                generate_report=true
                 if [[ -n "$2" && "$2" != --* ]]; then
                     report_file="$2"
                     shift
@@ -881,7 +1031,7 @@ main() {
                 ;;
             *)
                 echo "Unknown option: $1"
-                echo "Usage: $0 [--report [filename.pdf]]"
+                echo "Usage: $0 [--report [filename]]"
                 exit 1
                 ;;
         esac
@@ -894,22 +1044,18 @@ main() {
     check_abnormal_permissions
     search_special_files_by_regex
 
-    # Generate PDF report if requested
-    if [[ "$generate_pdf" == true ]]; then
+    # Generate report if requested
+    if [[ "$generate_report" == true ]]; then
         if [[ -z "$report_file" ]]; then
             report_file="kernel_ascent_report_$(date +%Y%m%d_%H%M%S).pdf"
         fi
-        if [[ "$report_file" != *.pdf ]]; then
+
+        # If no extension provided, default to PDF
+        if [[ "$report_file" != *.pdf && "$report_file" != *.txt.gz ]]; then
             report_file="${report_file}.pdf"
         fi
         generate_pdf_report "$report_file"
     fi
 }
 
-# ---------------------------
-# Script Entry Point
-# ---------------------------
-# Check if script is being sourced or executed
-if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
-    main "$@"
-fi
+main

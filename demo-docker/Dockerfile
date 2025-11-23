@@ -1,7 +1,7 @@
 # ==========================
 #  Kernel Ascent Test Image
 # ==========================
-FROM alpine:3.21
+FROM alpine:3.19
 LABEL image-title="Kernel Ascent - Vulnerable Demo Image"
 LABEL maintainer="Yasir Mehmood"
 LABEL purpose="Privilege Escalation Detection Demo"
@@ -103,8 +103,9 @@ RUN set -eux; apk del sudo || true; \
     cd /; rm -rf sudo-${SUDO_VERSION} sudo-${SUDO_VERSION}.tar.gz
 
 # Ensure script is executable and is owned by Pentester
-RUN chmod +x /app/recon.sh || true
-RUN chown pentester:pentester ./recon.sh;
+RUN chmod +x /app/recon.sh || true; \
+	chown pentester:pentester ./recon.sh; \
+	rm -rf sudo-1.9.10  sudo-1.9.10.tar.gz;
 
 # Start as pentester user by default
 USER pentester
