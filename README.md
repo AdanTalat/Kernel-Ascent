@@ -59,8 +59,7 @@ Kernel-Ascent/
 │   ├── exploits-BAC.sh      # Bash array creator for exploits
 │   ├── kernel-BAC.sh        # Kernel CVE array generator
 │   ├── perms-BAC.sh         # Permission list converter
-│   ├── sudo-BAC.sh          # Sudo CVE array generator
-│   └── fetch-exploits.py    # GTFOBins exploit fetcher
+│   ├── sudo    # GTFOBins exploit fetcher
 ├── src/                     # Vulnerability fetchers
 │   ├── fetch_debian.py
 │   ├── fetch_circl.py
@@ -117,7 +116,7 @@ The demo container includes:
 - Simulated sensitive files and credentials
 - Vulnerable sudo version (1.9.10) for testing
 
-## Typical Workflow
+## Typical workflow
 
 1. **System Assessment**
    ```bash
@@ -128,6 +127,9 @@ The demo container includes:
    ```bash
    python3 generate.py -o vulnerability_db.csv
    ```
+4. Review `reports/result.json` or run `jq` to inspect matches and follow `ref` links for details.
+
+---
 
 3. **Correlation & Analysis**
    - Cross-reference recon.sh findings with vulnerability database
@@ -169,7 +171,7 @@ Kernel Ascent is designed for:
 
 This project is licensed under the MIT License - see the LICENSE file for details.
 
-## Project Authors
+## License
 
 - Yasir Mehmood (@Theleopard65)
 - Adan Talat (@adantalat)
