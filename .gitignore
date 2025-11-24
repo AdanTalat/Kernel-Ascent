@@ -99,8 +99,3 @@ __pycache__/
 *~
 .project
 .settings/
-
-# If you want to keep the database directory tracked but ignore its contents,
-# uncomment the following two lines and remove the above `database/` entry:
-database/*
-!database/.gitkeep

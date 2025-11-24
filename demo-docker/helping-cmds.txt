@@ -1,0 +1,10 @@
+# Here are some important commands that maybe need in some tasks
+
+## 1. Command to copy over the files from the Host System to Container
+docker cp ./exploit demo:/app/exploit
+
+## 2. Command to copy over the files from the Container to the Host System
+docker cp demo:/tmp/report.txt.gz .
+
+## 3. Command to run a command inside the container as the Root User
+docker run -it --user root vuln-demo bash -c "echo Hello"

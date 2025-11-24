@@ -1,135 +1,182 @@
 # Kernel Ascent
 
-> **Ascend to Root, Descend to Boot — automated system reconnaissance & vulnerability mapping.**
+**Ascend to Root, Descend to Boot** - A comprehensive system reconnaissance and vulnerability intelligence framework for security auditing and privilege escalation analysis.
 
-Kernel Ascent is a hybrid reconnaissance + vulnerability intelligence toolkit for Linux. It automates local privilege-escalation (LPE) enumeration and aggregates public vulnerability feeds so you can quickly find which CVEs actually apply to a host. Intended for lab use, audits, and research.
+## Overview
 
----
+Kernel Ascent is a hybrid security assessment toolkit that combines local system enumeration with vulnerability intelligence aggregation. It provides security professionals with comprehensive insights into system hardening gaps, privilege escalation vectors, and vulnerability exposure.
 
-## Repo layout
+## Core Components
 
-```
-Kernel-Ascent/
-├─ src/                    # fetchers: fetch_circl.py, fetch_debian.py, fetch_osv.py
-├─ .gitignore
-├─ LICENSE
-├─ generate.py             # aggregator that imports src fetchers and builds vulndb.csv
-├─ recon.sh                # victim-side enumeration + mapping orchestrator
-├─ requirements.txt        # Python deps (requests, packaging)
-└─ README.md
+### System Reconnaissance (`recon.sh`)
+A 1,000+ line bash script performing comprehensive system auditing:
 
-```
+- **Host Profiling**:
+  - Kernel version, distribution, sudo version, system architecture
+- **Privilege Assessment**: 
+  - SUID/SGID binary detection with exploit mapping
+  - File capability analysis
+  - Sudo permissions auditing
+- **File System Analysis**:
+  - Abnormal ownership and permissions
+  - World-writable files and directories  
+  - Sensitive file discovery via regex patterns
+- **Risk-Based Color Coding**:
+  - Critical vectors (kernel, sudo, UID 0)
+  - Exploitable binaries and sensitive data
+  - Suspicious configurations and user information
 
-## Features
-
-### System Recon (recon.sh)
-
-* Host profile: kernel, distro, hostname, uptime, memory, disk.
-* Privilege checks: SUID/SGID, file capabilities, sudoers scan.
-* Permission checks: world-writable files/dirs, odd ownership.
-* Lightweight secret discovery (regex-driven, configurable).
-* Output: artifacts in `reports/` and a short JSON summary.
-
-**Run:**
-
+**Usage**:
 ```bash
-chmod +x recon.sh
-./recon.sh ./reports/vulndb.csv ./reports/result.json
+./recon.sh                    # Standard audit
+./recon.sh --report audit.pdf # Generate PDF report
+./recon.sh --report           # Auto-named report
 ```
 
----
+### Vulnerability Intelligence (`generate.py`)
+Python-based vulnerability data aggregation from multiple sources:
 
-### Vulnerability Aggregation (generate.py)
+- **Debian Security Tracker**: Linux, sudo, bash, openssl, glibc packages
+- **CIRCL CVE Search**: Kernel and sudo CPE matching
+- **OSV.dev API**: Debian and PyPI ecosystem vulnerabilities
 
-* Sources: Debian Security Tracker wrappers, CIRCL (`cve.circl.lu`), OSV.dev API.
-* Outputs canonical CSV rows:
-  `id,component,min_version,max_version,distro,description,ref`
-* Designed to be extended with new packages/CPEs and deduplication later.
-
-**Run:**
-
+**Usage**:
 ```bash
 python3 generate.py --output vulndb.csv
 ```
 
----
+## Repository Structure
 
-### Matching & Reporting (vuln_mapper.py)
-
-* Robust CSV parsing (handles quoted fields & commas).
-* Normalizes kernel version strings and compares semver-like ranges.
-* Outputs clean JSON suitable for `jq` or a Python reporter.
-
-**Run:**
-
-```bash
-python3 vuln_mapper.py vulndb.csv | jq .
+```
+Kernel-Ascent/
+├── recon.sh                 # Main reconnaissance script
+├── generate.py              # Vulnerability data aggregator
+├── database/                # CVE databases and exploit mappings
+│   ├── Kernel-CVEs-List.json
+│   ├── Sudo-CVE-ID-List.json
+│   ├── Exploits-DB-SSSC.json
+│   └── Permissions-List.json
+├── scripts/                 # Database generation utilities
+│   ├── exploits-BAC.sh      # Bash array creator for exploits
+│   ├── kernel-BAC.sh        # Kernel CVE array generator
+│   ├── perms-BAC.sh         # Permission list converter
+│   ├── sudo    # GTFOBins exploit fetcher
+├── src/                     # Vulnerability fetchers
+│   ├── fetch_debian.py
+│   ├── fetch_circl.py
+│   └── fetch_osv.py
+├── demo-docker/             # Vulnerable test environment
+│   ├── Dockerfile
+│   ├── run-docker.sh
+│   └── helping-cmds.txt
+└── requirements.txt         # Python dependencies
 ```
 
----
+## Key Features
+
+### Advanced Reporting
+- **Multi-format Output**: PDF reports with compressed text fallback
+- **Professional Structure**: Executive summaries, critical findings, remediation guides
+- **Auto-detection**: Uses available system tools (enscript, groff, a2ps + ps2pdf)
+
+### Intelligent Detection
+- **Exploit Mapping**: Associates binaries with known privilege escalation techniques
+- **CVE Correlation**: Matches system versions with known vulnerabilities
+- **Context-Aware Analysis**: Risk-prioritized findings with actionable remediation
+
+### Comprehensive Coverage
+- 1,000+ SUID/SGID binaries tracked
+- 5,000+ kernel CVE mappings
+- Real-time vulnerability intelligence aggregation
+- Cross-platform compatibility (Linux, Alpine, Debian, Ubuntu)
+
+## Installation & Requirements
+
+**System Requirements**: Python ≥ 3.8, Bash ≥ 5.0
+
+```bash
+# Install Python dependencies
+pip install -r requirements.txt
+
+# Ensure script executability
+chmod +x recon.sh
+```
+
+## Demo Environment
+
+Test the toolkit in a controlled vulnerable environment:
+
+```bash
+cd demo-docker
+./run-docker.sh
+```
+
+The demo container includes:
+- Intentionally misconfigured permissions
+- Multiple user accounts with varying sudo privileges
+- Simulated sensitive files and credentials
+- Vulnerable sudo version (1.9.10) for testing
 
 ## Typical workflow
 
-1. Snapshot the VM you will test (always).
-2. Update the vulnerability DB:
-
+1. **System Assessment**
    ```bash
-   python3 generate.py -o database/vulndb.csv
+   ./recon.sh --report system_audit.pdf
    ```
-3. Run reconnaissance & mapping:
 
+2. **Vulnerability Intelligence Gathering**
    ```bash
-   ./recon.sh database/vulndb.csv reports/result.json
+   python3 generate.py -o vulnerability_db.csv
    ```
 4. Review `reports/result.json` or run `jq` to inspect matches and follow `ref` links for details.
 
 ---
 
-## Installation
+3. **Correlation & Analysis**
+   - Cross-reference recon.sh findings with vulnerability database
+   - Identify exploitable configurations matching system versions
+   - Generate targeted remediation strategies
 
-Requires Python 3.8+ and bash 5+. Prefer a virtualenv for Python:
+## Database Management
+
+The project includes utilities for maintaining and converting security databases:
 
 ```bash
-python3 -m venv .venv
-. .venv/bin/activate
-pip install -r requirements.txt
+# Update exploit mappings from GTFOBins
+python3 scripts/fetch-exploits.py
+
+# Convert JSON databases to bash arrays
+./scripts/exploits-BAC.sh database/Exploits-DB-SSSC.json database/exploits.sh
+
+# Generate filtered kernel CVE lists
+./scripts/kernel-BAC.sh KERNEL_VERSIONS_CVE database/Kernel-CVEs-List.json
 ```
 
----
+## Integration Capabilities
 
-## Safety & responsible use
+- **Automated Pipelines**: Integrate recon.sh into CI/CD security checks
+- **Custom Mappings**: Extend database files for organization-specific software
+- **Reporting Integration**: Combine with existing vulnerability management systems
+- **Offline Operation**: Local database support for air-gapped environments
 
-* **Only** run this toolkit on systems you own or where you have explicit written permission.
-* The project is **info-only** by default — fetchers collect CVE metadata; no exploits are run.
-* If/when exploit modules are added, they will be gated behind explicit confirmations and snapshot checks.
+## Security Considerations
 
----
+Kernel Ascent is designed for:
+- Authorized security auditing and penetration testing
+- System hardening and compliance validation
+- Security research and education
 
-## Extending & integration ideas
-
-* Add severity/exploit-availability tags to `generate.py` output and prioritize LPE-related CVEs.
-* Create a `reporter.py` to render a human-friendly HTML/PDF executive summary.
-* Integrate with CI (weekly DB refresh) or a SIEM (send diffs of new matches as alerts).
-
----
-
-## Contributing
-
-Contributions, bug reports, and feature requests welcome. Please:
-
-1. Fork the repo.
-2. Add tests or documentation for new fetchers.
-3. Open a PR with a clear description and safety notes.
-
----
+**Warning**: Unauthorized use on systems without explicit permission may violate applicable laws and regulations.
 
 ## License
 
-MIT — see [LICENSE](./LICENSE).
+This project is licensed under the MIT License - see the LICENSE file for details.
 
+## License
+
+- Yasir Mehmood (@Theleopard65)
+- Adan Talat (@AdanTalat)
+- Ayesha (@BlackAye-sha)
 ---
 
-## Authors
-
-* Yasir Mehmood — [https://github.com/Theleopard65](https://github.com/Theleopard65)
-* Adan Talat — [https://github.com/adantalat](https://github.com/adantalat)
+*Kernel Ascent - Comprehensive system security assessment through intelligent reconnaissance and vulnerability correlation.*

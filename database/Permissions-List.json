@@ -1,0 +1,54 @@
+{
+"SUID_BINARIES": [
+	"ab", "agetty", "apt", "apt-get", "ar", "aria2c","arp", "as", "ash", "at", "awk", "base64", "bash", "bc", "bpftrace", "bridge", "busybox",
+	"bzip2", "capsh", "cat", "chmod", "chown", "chroot", "cmp", "column", "comm", "cp", "cpio", "crontab", "csh", "curl", "cut", "dash", "date",
+	"dd", "dialog", "diff", "dmesg", "dmsetup", "docker", "dosbox", "ed", "efibootmgr", "emacs", "env", "eqn", "expand", "expect", "file", "find",
+	"fish", "flock", "fmt", "fold", "ftp", "gawk", "gcc", "gdb", "gimp", "git", "grep", "gtester", "gzip", "hd", "head", "hexdump", "highlight",
+	"hping3", "iconv", "id", "iftop", "ionice", "ip", "iptables", "jjs", "jq", "jrunscript", "ksh", "ksshell", "kubectl", "less", "lftp", "ln",
+	"loginctl", "logsave", "look", "ltrace", "lua", "lualatex", "make", "man", "mawk", "minicom", "more", "mount", "mtr", "mv", "mysql", "nano",
+	"nasm", "nawk", "nc", "neovim", "nice", "nl", "nm", "nmap", "node", "nohup", "nroff", "nsenter", "od", "openssl", "openvpn", "pandoc", "passwd",
+	"paste", "pdb", "perl", "pg", "php", "pic", "pico", "ping", "pip", "pkexec", "pkg", "posix", "pr", "printf", "ps", "ptx", "python", "rake",
+	"readelf", "restic", "rev", "rlwrap", "rpm", "rpmquery", "rsh", "rsync", "ruby", "run-parts", "rview", "sam", "scp", "screen", "script", "sed",
+	"setarch", "sftp", "sh", "shuf", "slsh", "smbclient", "socat", "soelim", "sort", "split", "sqlite3", "ssh", "start-stop-daemon", "stdbuf",
+	"strace", "strings", "su", "sudo", "sysctl", "systemctl", "tac", "tail", "tar", "taskset", "tclsh", "tcpdump", "tee", "telnet", "terraform",
+	"tftp", "tic", "time", "timeout", "tmux", "top", "touch", "tput", "tr", "troff", "tshark", "ul", "umount", "unexpand", "uniq", "unshare",
+	"unzip", "update-alternatives", "uudecode", "uuencode", "vagrant", "vi", "view", "vim", "vimdiff", "vipw", "w3m", "wall", "watch", "wc", "xz",
+	"wget", "whiptail", "whois", "wish", "xargs", "xxd", "yash", "zathura", "zip", "zsh", "zsoelim"
+	],
+"SUDO_BINARIES": [
+	"apt", "apt-get", "aria2c", "arp", "as", "ash", "at", "awk", "base64", "bash", "bc", "bpftrace", "bridge", "busybox", "bzip2", "capsh", "cat",
+	"chmod", "chown", "chroot", "cmp", "column", "comm", "cp", "cpio", "crontab", "csh", "curl", "cut", "dash", "date", "dd", "dialog", "diff",
+	"dmesg", "dmsetup", "docker", "dosbox", "ed", "efibootmgr", "emacs", "env", "eqn", "expand", "expect", "file", "find", "fish", "flock", "fmt",
+	"fold", "ftp", "gawk", "gcc", "gdb", "gimp", "git", "grep", "gtester", "gzip", "hd", "head", "hexdump", "highlight", "hping3", "iconv", "id",
+	"iftop", "ionice", "ip", "iptables", "jjs", "jq", "jrunscript", "ksh", "ksshell", "kubectl", "less", "lftp", "ln", "loginctl", "logsave", "look",
+	"ltrace", "lua", "lualatex", "make", "man", "mawk", "minicom", "more", "mount", "mtr", "mv", "mysql", "nano", "nasm", "nawk", "nc", "neovim",
+	"nice", "nl", "nm", "nmap", "node", "nohup", "nroff", "nsenter", "od", "openssl", "openvpn", "pandoc", "passwd", "paste", "pdb", "perl", "pg",
+	"php", "pic", "pico", "ping", "pip", "pkexec", "pkg", "posix", "pr", "printf", "ps", "ptx", "python", "rake", "readelf", "restic", "rev",
+	"rlwrap", "rpm", "rpmquery", "rsh", "rsync", "ruby", "run-parts", "rview", "sam", "scp", "screen", "script", "sed", "setarch", "sftp", "sh",
+	"shuf", "slsh", "smbclient", "socat", "soelim", "sort", "split", "sqlite3", "ssh", "start-stop-daemon", "stdbuf", "strace", "strings", "su",
+	"sudo", "sysctl", "systemctl", "tac", "tail", "tar", "taskset", "tclsh", "tcpdump", "tee", "telnet", "terraform", "tftp", "tic", "time", "vi",
+	"timeout", "tmux", "top", "touch", "tput", "tr", "troff", "tshark", "ul", "umount", "unexpand", "uniq", "unshare", "unzip", "wc", "wget", "xz",
+	"update-alternatives", "uudecode", "uuencode", "vagrant", "view", "vim", "vimdiff", "vipw", "w3m", "wall", "watch", "whiptail", "whois", "wish",
+	"xargs", "xxd", "yash", "zathura", "zip", "zsh", "zsoelim"
+	],
+"CAPABILITIES": [
+	"aria2c", "arp", "as", "base64", "bash", "busybox", "capsh", "chmod", "chown", "cp", "curl", "dash", "date", "dd", "dmsetup", "docker", "env",
+	"file", "find", "flock", "ftp", "gdb", "gimp", "git", "grep", "gzip", "head", "hexdump", "hping3", "id", "ionice", "ip", "jjs", "jq", "zsh",
+	"jrunscript", "ksh", "less", "ln", "lua", "make", "man", "mawk", "more", "mount", "mv", "nano", "nasm", "nc", "nice", "nl", "nmap", "node",
+	"od", "openssl", "passwd", "perl", "php", "pic", "ping", "pip", "python", "readelf", "restic", "rev", "rpm", "rpmquery", "rsync", "ruby", "xz",
+	"run-parts", "scp", "sed", "setarch", "sh", "shuf", "smbclient", "socat", "sort", "ssh", "start-stop-daemon", "stdbuf", "strace", "strings",
+	"sysctl", "systemctl", "tac", "tail", "tar", "taskset", "tclsh", "tcpdump", "tee", "telnet", "tftp", "time", "timeout", "tmux", "top", "touch",
+	"tr", "tshark", "ul", "umount", "unexpand", "uniq", "unshare", "unzip", "update-alternatives", "uudecode", "uuencode", "vi", "view", "vim",
+	"vimdiff", "w3m", "wall", "watch", "wc", "wget", "whiptail", "whois", "wish", "xargs", "xxd", "yash", "zathura", "zip"
+	],
+"SGID_BINARY": [
+	"aria2c", "arp", "as", "base64", "bash", "busybox", "capsh", "chmod", "chown", "cp", "curl", "dash", "date", "dd", "dmsetup", "docker", "env",
+	"file", "find", "flock", "ftp", "gdb", "gimp", "git", "grep", "gzip", "head", "hexdump", "hping3", "id", "ionice", "ip", "jjs", "jq", "node",
+	"jrunscript", "ksh", "less", "ln", "lua", "make", "man", "mawk", "more", "mount", "mv", "nano", "nasm", "nc", "nice", "nl", "nmap", "od", "php",
+	"openssl", "passwd", "perl", "pic", "ping", "pip", "python", "readelf", "restic", "rev", "rpm", "rpmquery", "rsync", "ruby", "run-parts", "scp",
+	"sed", "setarch", "sh", "shuf", "smbclient", "socat", "sort", "ssh", "start-stop-daemon", "stdbuf", "strace", "strings", "sysctl", "systemctl",
+	"tac", "tail", "tar", "taskset", "tclsh", "tcpdump", "tee", "telnet", "tftp", "time", "timeout", "tmux", "top", "touch", "tr", "tshark", "ul",
+	"umount", "unexpand", "uniq", "unshare", "unzip", "update-alternatives", "uudecode", "uuencode", "vi", "view", "vim", "vimdiff", "w3m", "wall",
+	"watch", "wc", "wget", "whiptail", "whois", "wish", "xargs", "xxd", "xz", "yash", "zathura", "zip", "zsh"
+	]
+}
