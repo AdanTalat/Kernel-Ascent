@@ -11,7 +11,8 @@ Kernel Ascent is a hybrid security assessment toolkit that combines local system
 ### System Reconnaissance (`recon.sh`)
 A 1,000+ line bash script performing comprehensive system auditing:
 
-- **Host Profiling**: Kernel version, distribution, sudo version, system architecture
+- **Host Profiling**:
+  - Kernel version, distribution, sudo version, system architecture
 - **Privilege Assessment**: 
   - SUID/SGID binary detection with exploit mapping
   - File capability analysis
@@ -174,8 +175,8 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 ## License
 
 - Yasir Mehmood (@Theleopard65)
-- Adan Talat (@adantalat)
-
+- Adan Talat (@AdanTalat)
+- Ayesha (@BlackAye-sha)
 ---
 
 *Kernel Ascent - Comprehensive system security assessment through intelligent reconnaissance and vulnerability correlation.*
