@@ -41,7 +41,7 @@
 	"tr", "tshark", "ul", "umount", "unexpand", "uniq", "unshare", "unzip", "update-alternatives", "uudecode", "uuencode", "vi", "view", "vim",
 	"vimdiff", "w3m", "wall", "watch", "wc", "wget", "whiptail", "whois", "wish", "xargs", "xxd", "yash", "zathura", "zip"
 	],
-"SGID_BINARY": [
+"SGID_BINARIES": [
 	"aria2c", "arp", "as", "base64", "bash", "busybox", "capsh", "chmod", "chown", "cp", "curl", "dash", "date", "dd", "dmsetup", "docker", "env",
 	"file", "find", "flock", "ftp", "gdb", "gimp", "git", "grep", "gzip", "head", "hexdump", "hping3", "id", "ionice", "ip", "jjs", "jq", "node",
 	"jrunscript", "ksh", "less", "ln", "lua", "make", "man", "mawk", "more", "mount", "mv", "nano", "nasm", "nc", "nice", "nl", "nmap", "od", "php",
