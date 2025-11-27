@@ -527,6 +527,8 @@ generate_pdf_report() {
         echo "+------------------------------------------------------------------------------+"
         echo
         echo -e "\f"
+        echo && echo && echo && echo
+        echo
         print_heading "TABLE OF CONTENTS" | sed 's/\x1b\[[0-9;]*m//g'
         echo
         echo "	1. EXECUTIVE SUMMARY/INTRODUCTION" && echo
@@ -820,6 +822,8 @@ generate_prevention_guide() {
 }
 
 generate_appendix() {
+	echo -e "\f"
+	echo
     echo "	8.	CONCLUSION"
     echo
     echo "	This part of the report serves as the concluding section of this Kernel Ascent audit report. It provides a concise summary and closing remarks to contextualize the findings and recommendations provided in the main body of the report."
