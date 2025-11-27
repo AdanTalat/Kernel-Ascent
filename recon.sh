@@ -217,13 +217,13 @@ print_basic_system_info() {
 
 check_privileged_binaries() {
     print_heading "CHECKING FOR SUID, SGID, SUDO, AND FILE CAPABILITIES"
-    echo -e "${RED}[+] Searching for SUID binaries in the System${RESET}"
+    echo -e "${RED}[+] Searching for SUID Binaries in the System:${RESET}"
     suid_raw=$(find / -perm -u=s -type f -ls 2>/dev/null)
     if [[ -n "$suid_raw" ]]; then
         echo "$suid_raw"
     else echo -e "${GREEN}[!] No SUID binaries found${RESET}"
     fi
-    echo -e "\n${RED}[+] SUID binaries having Public Exploits${RESET}"
+    echo -e "\n${RED}[+] SUID Binaries having Public Exploits:${RESET}"
     suid_match=0
     while IFS= read -r line; do
         bin_path=$(echo "$line" | awk '{print $NF}')
@@ -242,12 +242,12 @@ check_privileged_binaries() {
         fi
     done <<< "$suid_raw"
     [[ "$suid_match" -eq 0 ]] && echo -e "${GREEN}[!] No matching SUID binaries found${RESET}"
-    echo -e "\n${RED}[+] Searching for SGID binaries in the system${RESET}"
+    echo -e "\n${RED}[+] Searching for SGID Binaries in the System:${RESET}"
     sgid_raw=$(find / -perm -g=s -type f -ls 2>/dev/null)
     if [[ -n "$sgid_raw" ]]; then echo "$sgid_raw"
-    else echo -e "${GREEN}[!] No SGID binaries found${RESET}"
+    else echo -e "${GREEN}[!] No Exploitable SGID binaries Found${RESET}"
     fi
-    echo -e "\n${RED}[+] SGID binaries that match predefined list${RESET}"
+    echo -e "\n${RED}[+] SGID Binaries having Public Exploits:${RESET}"
     sgid_match=0
     while IFS= read -r line; do
         bin_path=$(echo "$line" | awk '{print $NF}')
@@ -266,12 +266,12 @@ check_privileged_binaries() {
         fi
     done <<< "$sgid_raw"
     [[ "$sgid_match" -eq 0 ]] && echo -e "${GREEN}[!] No matching SGID binaries found${RESET}"
-    echo -e "\n${RED}[+] Searching for binaries with capabilities${RESET}"
+    echo -e "\n${RED}[+] Searching for Binaries with Capabilities:${RESET}"
     cap_raw=$(getcap -r / 2>/dev/null)
     if [[ -n "$cap_raw" ]]; then echo "$cap_raw"
     else echo -e "${GREEN}[!] No binaries with capabilities found${RESET}"
     fi
-    echo -e "\n${RED}[+] Capability binaries that match predefined list${RESET}"
+    echo -e "\n${RED}[+] Capability Binaries having Public Exploits:${RESET}"
     cap_match=0
     while IFS= read -r line; do
         bin_path=$(echo "$line" | cut -d= -f1 | xargs)
@@ -290,15 +290,14 @@ check_privileged_binaries() {
         fi
     done <<< "$cap_raw"
     [[ "$cap_match" -eq 0 ]] && echo -e "${GREEN}[!] No matching capability binaries found${RESET}"
-    echo -e "\n${RED}[+] Searching for SUDO binaries in the system that match predefined list${RESET}"
+    echo -e "\n${RED}[+] Searching for SUDO Binaries in the System:${RESET}"
     sudo_raw=$(sudo -n -l 2>/dev/null)
     if [[ $? -ne 0 ]]; then
         echo -e "${GREEN}[!] Cannot run sudo -l without password${RESET}\n"
         return
     fi
-    echo -e "  Allowed sudo commands:"
     echo "$sudo_raw" | sed 's/^/    /'
-    echo -e "\n  Matched SUDO binaries:"
+    echo -e "\n${RED}[+] SUDO Binaries having a Public Exploits:${RESET}"
     sudo_match=0
     while read -r line; do
         cmd=$(echo "$line" | awk '{print $NF}')
@@ -307,7 +306,7 @@ check_privileged_binaries() {
             ((sudo_match++))
             echo -e "${YELLOW}$line${RESET}"
             if [[ -n "${SUDO_EXPLOITS[$bname]}" ]]; then
-                echo -e "   ${RED}Exploit available for ${bname}:${RESET}"
+                echo -e "   ${RED}SUID Exploit Commands available for ${bname} Binary:${RESET}"
                 printf "%b" "${SUDO_EXPLOITS[$bname]}" | sed 's/^/        /'
                 echo
             else
@@ -316,7 +315,7 @@ check_privileged_binaries() {
             fi
         fi
     done <<< "$(echo "$sudo_raw" | grep -E '(/|ALL)')"
-    [[ "$sudo_match" -eq 0 ]] && echo -e "  ${GREEN}[!] No matching sudo binaries found${RESET}"
+    [[ "$sudo_match" -eq 0 ]] && echo -e "  ${GREEN}[!] No exploitable SUDO Binaries Found!${RESET}"
 }
 
 check_abnormal_permissions() {
@@ -578,13 +577,13 @@ generate_pdf_report() {
     local report_generated=false
     if command -v enscript >/dev/null 2>&1 && command -v ps2pdf >/dev/null 2>&1; then
         echo -e "${YELLOW}[+] Using enscript + ps2pdf for PDF Report Generation${RESET}"
-        if enscript -B -p "${temp_dir}/report.ps" \
-                    --header="Kernel Ascent Security Report||Page $% of $=" \
-                    --font="Courier-Bold10" \
-                    --margins=50:50:50:50 \
+        if enscript -p "${temp_dir}/report.ps" --font="Courier-Bold10" \
+        			--title="KERNEL ASCENT - PRIVILEGE ESCALATION AUDIT REPORT" \
+                    --header="%D %C            PRIVILEGE ESCALATION AUDIT REPORT             PAGE: $% of $=" \
+                    --margins=30:30:30:30 --indent=4 --borders --word-wrap \
                     "$temp_report" 2>/dev/null && \
            ps2pdf "${temp_dir}/report.ps" "$report_file" 2>/dev/null; then
-            report_generated=true
+           	report_generated=true
         fi
     fi
     if [[ "$report_generated" == false ]] && command -v groff >/dev/null 2>&1; then
@@ -610,10 +609,10 @@ generate_pdf_report() {
         echo -e "${GREEN}[+] PDF Report Successfully Generated: $report_file${RESET}"
         echo -e "${BLUE}[+] Important Report Statistics:${RESET}"
         local suid_count
-        suid_count=$(grep -c "SUID binaries found" "$temp_report" 2>/dev/null)
+        suid_count=$(find / -perm -4000 -type f 2>/dev/null | wc -l)
         suid_count=${suid_count:-0}
         local world_writable
-        world_writable=$(grep -c "World-writable" "$temp_report" 2>/dev/null)
+        world_writable=$(find / -perm -0002 ! -type l 2>/dev/null | wc -l)
         world_writable=${world_writable:-0}
         local critical_count
         critical_count=$(grep -Ei 'CRITICAL|HIGH RISK' "$temp_report" 2>/dev/null | wc -l)
@@ -649,7 +648,8 @@ generate_executive_information() {
     local sudo_v=$(sudo --version 2>/dev/null | head -n1 | awk '{print $3}' || echo "Not installed")
     local suid_count=$(find / -perm -4000 -type f 2>/dev/null | wc -l)
     local world_writable=$(find / -perm -0002 ! -type l 2>/dev/null | wc -l)
-    local user_owned_system=$(find /etc /usr /bin /sbin -user "$current_user" 2>/dev/null | wc -l)
+    local user_owned_system=$(find /etc /usr /bin /sbin / -user "$current_user" 2>/dev/null | wc -l)
+    local critical_count=$(grep -Ei 'CRITICAL|HIGH RISK' "$temp_report" 2>/dev/null | wc -l)
     echo "	3.	ENUMERATION FINDINGS OVERVIEW"
     echo
     echo "	Here is a short summary of all information discovered during the enumeration phase of an assessment, such as identified hosts, open ports, services, versions, and potential vulnerabilities. It highlights key insights that guide deeper analysis or exploitation."
@@ -661,6 +661,7 @@ generate_executive_information() {
     echo "		-	Assessment Date: $(date)"
     echo
     echo "	+	ASSESSMENT SUMMARY"
+    echo "		-	Critical Rank Findings: $critical_count"
     echo "		-	SUID Binaries Found: $suid_count"
     echo "		-	World-Writable Files: $world_writable"
     echo "		-	User-Owned System Files: $user_owned_system"
@@ -720,9 +721,11 @@ generate_critical_findings() {
         fi
     done
     echo
+    echo -e "\f"
 }
 
 generate_security_recommendations() {
+    echo -e "\f"
 	echo "	6.	SECURITY RECOMMENDATIONS & REMEDIATION"
 	echo
 	echo "	Security recommendations & remediations refer to the guidance and actions provided to identify, address, and prevent security weaknesses in a system. Recommendations outline what needs to be improved-such as configuration changes, policy updates, or additional controls. Remediations are the concrete steps taken to fix the identified issues and reduce risk. Overall, they help strengthen an organization's security posture and prevent future vulnerabilities."
