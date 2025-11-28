@@ -28,9 +28,9 @@ A 1,000+ line bash script performing comprehensive system auditing:
 
 **Usage**:
 ```bash
-./recon.sh                    # Standard audit
-./recon.sh --report audit.pdf # Generate PDF report
-./recon.sh --report           # Auto-named report
+./recon.sh                          # Standard Audit Run
+./recon.sh --report /tmp/report.pdf # Generate PDF Report
+./recon.sh --report                 # Auto-named Report
 ```
 
 ### Vulnerability Intelligence (`generate.py`)
