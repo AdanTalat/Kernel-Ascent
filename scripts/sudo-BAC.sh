@@ -1,5 +1,6 @@
 #!/bin/bash
-#
+# Author: TheLeopard65
+
 # Script Title: Bash Array Creator for Sudo Versions
 # Description: Converts a JSON CVE to version list mapping into a single Bash array. Each entry is stored as "CVE-ID:version" inside a single array.
 #
