@@ -1,5 +1,4 @@
 #!/bin/bash
-# Author: TheLeopard65
 #
 # Script Title: Bash Array Creator for Permissions
 # Description: Converts a JSON permissions list into Bash arrays for each category.

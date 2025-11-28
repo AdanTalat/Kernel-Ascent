@@ -1,5 +1,4 @@
 #!/bin/bash
-# Author: TheLeopard65
 #
 # Script Title: Bash Array Creator for Kernel Versions
 # Description: Filters CVEs from the last 3 years (based on CVE year) from a Kernel-version CVE list and outputs a Bash array like "CVE-ID:kernel-version".
