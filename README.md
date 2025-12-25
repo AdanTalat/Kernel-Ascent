@@ -169,9 +169,9 @@ Kernel Ascent is a powerful auditing tool intended for authorized security asses
 This project is licensed under the **Apache License 2.0**. See the [LICENSE](LICENSE) file for details.
 
 ## Contributors
-- Yasir Mehmood (https://github.com/TheLeopard65/Theleopard65)
-- Adan Talat (https://github.com/TheLeopard65/AdanTalat)
-- Ayesha (https://github.com/TheLeopard65/BlackAye-sha)
+- [Yasir Mehmood](https://github.com/TheLeopard65/Theleopard65)
+- [Adan Talat](https://github.com/TheLeopard65/AdanTalat)
+- [Ayesha](https://github.com/TheLeopard65/BlackAye-sha)
 
 ---
 *Kernel Ascent - Comprehensive system security assessment through intelligent reconnaissance and vulnerability correlation.*
