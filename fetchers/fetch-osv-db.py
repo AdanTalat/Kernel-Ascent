@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """
-FilenameL fetch_osv.py
+Script Name: fetch_osv.py
 
 Query OSV.dev for vulnerabilities affecting a package/version and append rows to a CSV File.
-
 Usage examples: python3 fetch_osv.py --ecosystem "Debian" --package "linux" --version "6.12.38+kali-amd64" --out vulndb.csv --distro "Kali GNU/Linux" --kernel
 
 Notes:
@@ -75,9 +74,8 @@ def main():
 
     vulns = resp.get("vulns") or resp.get("vulnerabilities") or resp.get("results") or []
     if not vulns:
-        if isinstance(resp, dict) and any(k.startswith("CVE-") for k in resp.keys()):
-            print("No structured vulns found in OSV response.", file=sys.stderr)
-            sys.exit(0)
+        print("No vulnerabilities found for that package/version.")
+        sys.exit(0)
 
     rows = []
     for v in vulns:

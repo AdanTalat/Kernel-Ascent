@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """
-Filename: fetch_circl.py
+Script Name: fetch_circl.py
 
 Query CIRCL cve.circl.lu API for CVEs matching a CPE or vendor/product string and append to CSV.
-
 Usage examples: python3 fetch_circl.py --cpe "cpe:2.3:o:linux:kernel:6.12" --out vulndb.csv --distro "Kali GNU/Linux"
 
 Notes:
@@ -68,8 +67,7 @@ def main():
             if isinstance(v, list):
                 for item in v:
                     cid, desc, ref0 = normalize_cve_item(item)
-                    if cid:
-                        rows.append([cid, args.component, "", "", args.distro, (desc or "").replace("\n"," "), ref0])
+                    if cid: rows.append([cid, args.component, "", "", args.distro, (desc or "").replace("\n"," "), ref0])
     else:
         print("Unknown CIRCL response format", file=sys.stderr)
         sys.exit(0)

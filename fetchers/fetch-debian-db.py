@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
 """
-Filename: fetch_debian.py
+Script Name: fetch_debian.py
 
-Query Debian Security Tracker API for vulnerabilities affecting a Debian package
-and append rows to a CSV file.
-
+Query Debian Security Tracker API for vulnerabilities affecting a Debian package and append rows to a CSV file.
 Usage examples: python3 fetch_debian.py --package linux --distro debian --out vulndb.csv --component kernel
 
 Notes:
