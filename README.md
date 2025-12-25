@@ -170,8 +170,8 @@ This project is licensed under the **Apache License 2.0**. See the [LICENSE](LIC
 
 ## Contributors
 - [Yasir Mehmood](https://github.com/TheLeopard65/Theleopard65)
-- [Adan Talat](https://github.com/TheLeopard65/AdanTalat)
-- [Ayesha](https://github.com/TheLeopard65/BlackAye-sha)
+- [Adan Talat](https://github.com/AdanTalat)
+- [Ayesha](https://github.com/BlackAye-sha)
 
 ---
 *Kernel Ascent - Comprehensive system security assessment through intelligent reconnaissance and vulnerability correlation.*
